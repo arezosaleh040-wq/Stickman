@@ -1148,8 +1148,8 @@ func _create_town() -> void:
 	rng.seed = 4127
 	for x in range(-6, 7):
 		for z in range(-6, 7):
-			var reserved_park_plot := x == -3 and z == -3
-			var reserved_parking_plot := x == 3 and z == 3
+			var reserved_park_plot := (x == -3 or x == -2) and (z == -3 or z == -2)
+			var reserved_parking_plot := (x == 2 or x == 3) and (z == 2 or z == 3)
 			if abs(x) <= 1 or abs(z) <= 1 or reserved_park_plot or reserved_parking_plot:
 				continue
 			var width := rng.randf_range(6.0, 9.0)
@@ -2313,91 +2313,116 @@ func _create_home_marker(center: Vector3) -> void:
 func _create_park() -> void:
 	var park := Node3D.new()
 	park.name = "NorthWestCityPark"
-	park.position = Vector3(-48.0, 0.0, -48.0)
+	park.position = Vector3(-40.0, 0.0, -40.0)
 	add_child(park)
-	var lawn := _add_parent_box(park, "ParkLawn", Vector3(0, 0.035, 0), Vector3(14.2, 0.08, 14.2), _mat(Color(0.16, 0.32, 0.18), 0.98))
-	var path_material := _noise_material(Color(0.52, 0.49, 0.42), 0.92, 0.15, 3, 256)
-	_add_parent_box(park, "ParkMainWalk", Vector3(0, 0.095, 0), Vector3(1.55, 0.07, 13.4), path_material)
-	_add_parent_box(park, "ParkCrossWalk", Vector3(0, 0.10, -0.2), Vector3(13.4, 0.07, 1.45), path_material)
-	_add_parent_box(park, "ParkSouthEntry", Vector3(0, 0.12, 6.7), Vector3(3.0, 0.08, 1.2), path_material)
-	_add_parent_box(park, "ParkNorthEntry", Vector3(0, 0.12, -6.7), Vector3(3.0, 0.08, 1.2), path_material)
-	var curb_material := _mat(Color(0.39, 0.40, 0.38), 0.88)
+	var grass_material := _noise_material(Color(0.16, 0.34, 0.18), 0.98, 0.20, 4, 512)
+	var path_material := _noise_material(Color(0.53, 0.50, 0.44), 0.90, 0.13, 4, 512)
+	var curb_material := _mat(Color(0.40, 0.42, 0.40), 0.86)
+	var trim_material := _mat(Color(0.12, 0.15, 0.16), 0.48)
+	var walnut := _mat(Color(0.28, 0.15, 0.085), 0.68)
+	_add_parent_box(park, "ParkLawn", Vector3(0, 0.035, 0), Vector3(29.6, 0.08, 29.6), grass_material)
+	_add_parent_box(park, "ParkMainWalk", Vector3(0, 0.095, 0), Vector3(2.2, 0.07, 27.4), path_material)
+	_add_parent_box(park, "ParkCrossWalk", Vector3(0, 0.10, -0.2), Vector3(27.4, 0.07, 2.0), path_material)
+	_add_parent_box(park, "ParkNorthWalk", Vector3(0, 0.105, -10.0), Vector3(23.0, 0.07, 1.2), path_material)
+	_add_parent_box(park, "ParkSouthWalk", Vector3(0, 0.105, 10.0), Vector3(23.0, 0.07, 1.2), path_material)
+	_add_parent_box(park, "ParkEastWalk", Vector3(10.0, 0.105, 0), Vector3(1.2, 0.07, 23.0), path_material)
+	_add_parent_box(park, "ParkWestWalk", Vector3(-10.0, 0.105, 0), Vector3(1.2, 0.07, 23.0), path_material)
 	for side in [-1.0, 1.0]:
-		_add_parent_box(park, "ParkSideCurb", Vector3(side * 7.12, 0.13, 0), Vector3(0.18, 0.24, 14.4), curb_material)
-		_add_parent_box(park, "ParkEndCurb", Vector3(0, 0.13, side * 7.12), Vector3(14.4, 0.24, 0.18), curb_material)
+		_add_parent_box(park, "ParkSideCurb", Vector3(side * 14.78, 0.13, 0), Vector3(0.18, 0.24, 29.6), curb_material)
+		_add_parent_box(park, "ParkEndCurb", Vector3(0, 0.13, side * 14.78), Vector3(29.6, 0.24, 0.18), curb_material)
 
-	# A small stone fountain and a paved seating circle.
+	# Central water feature and a paved gathering circle.
 	var fountain_base := MeshInstance3D.new()
 	var fountain_mesh := CylinderMesh.new()
-	fountain_mesh.top_radius = 1.18
-	fountain_mesh.bottom_radius = 1.34
-	fountain_mesh.height = 0.30
-	fountain_mesh.radial_segments = 48
+	fountain_mesh.top_radius = 1.35
+	fountain_mesh.bottom_radius = 1.55
+	fountain_mesh.height = 0.36
+	fountain_mesh.radial_segments = 56
 	fountain_base.mesh = fountain_mesh
-	fountain_base.position = Vector3(0, 0.22, -2.15)
+	fountain_base.position = Vector3(0, 0.24, -4.1)
 	fountain_base.material_override = _mat(Color(0.50, 0.55, 0.56), 0.34)
 	park.add_child(fountain_base)
 	var water := MeshInstance3D.new()
 	var water_mesh := CylinderMesh.new()
-	water_mesh.top_radius = 0.92
-	water_mesh.bottom_radius = 0.92
+	water_mesh.top_radius = 1.08
+	water_mesh.bottom_radius = 1.08
 	water_mesh.height = 0.06
-	water_mesh.radial_segments = 48
+	water_mesh.radial_segments = 56
 	water.mesh = water_mesh
-	water.position = Vector3(0, 0.40, -2.15)
+	water.position = Vector3(0, 0.46, -4.1)
 	water.material_override = _glow_material(Color(0.035, 0.40, 0.58))
 	park.add_child(water)
-	var fountain_spire := MeshInstance3D.new()
+	var spire := MeshInstance3D.new()
 	var spire_mesh := CylinderMesh.new()
 	spire_mesh.top_radius = 0.10
-	spire_mesh.bottom_radius = 0.20
-	spire_mesh.height = 0.82
-	fountain_spire.mesh = spire_mesh
-	fountain_spire.position = Vector3(0, 0.91, -2.15)
-	fountain_spire.material_override = curb_material
-	park.add_child(fountain_spire)
+	spire_mesh.bottom_radius = 0.22
+	spire_mesh.height = 0.88
+	spire.mesh = spire_mesh
+	spire.position = Vector3(0, 1.0, -4.1)
+	spire.material_override = curb_material
+	park.add_child(spire)
 
-	# Ten trees of varied scale, with independent wind phase and layered crowns.
+	# Varied trees are placed around the edges and between paths to keep walkways open.
 	var tree_positions := [
-		Vector3(-5.8, 0, -5.7), Vector3(-2.7, 0, -5.9), Vector3(2.5, 0, -5.7), Vector3(5.8, 0, -5.3),
-		Vector3(-5.9, 0, -1.2), Vector3(5.9, 0, -1.0), Vector3(-5.8, 0, 3.4), Vector3(5.8, 0, 3.3),
-		Vector3(-3.8, 0, 5.8), Vector3(3.5, 0, 5.8), Vector3(-2.8, 0, 1.9), Vector3(2.8, 0, 1.9)
+		Vector3(-12.2, 0, -12.0), Vector3(-6.0, 0, -12.3), Vector3(6.1, 0, -12.0), Vector3(12.2, 0, -12.0),
+		Vector3(-12.3, 0, -6.0), Vector3(12.3, 0, -6.0),
+		Vector3(-12.3, 0, 5.8), Vector3(12.3, 0, 5.8),
+		Vector3(-12.0, 0, 12.1), Vector3(-6.0, 0, 12.2), Vector3(6.0, 0, 12.2), Vector3(12.0, 0, 12.0),
+		Vector3(-7.2, 0, -2.8), Vector3(7.2, 0, -2.8), Vector3(-7.2, 0, 7.0), Vector3(7.2, 0, 7.0),
+		Vector3(-3.8, 0, -7.2), Vector3(3.8, 0, -7.2), Vector3(-3.8, 0, 7.2), Vector3(3.8, 0, 7.2)
 	]
 	for tree_index in range(tree_positions.size()):
-		_create_park_tree(park, tree_positions[tree_index], 0.86 + float(tree_index % 4) * 0.09, tree_index)
+		_create_park_tree(park, tree_positions[tree_index], 0.88 + float(tree_index % 5) * 0.075, tree_index)
 
-	# Benches, low planting beds and warm path lights.
-	for bench_x in [-3.2, 3.2]:
-		_add_parent_box(park, "ParkBenchSeat", Vector3(bench_x, 0.48, 1.25), Vector3(1.75, 0.16, 0.58), _mat(Color(0.30, 0.17, 0.09), 0.72))
-		_add_parent_box(park, "ParkBenchBack", Vector3(bench_x, 0.91, 1.50), Vector3(1.75, 0.72, 0.14), _mat(Color(0.25, 0.14, 0.08), 0.74))
-		for leg_x in [-0.62, 0.62]:
-			_add_parent_box(park, "ParkBenchLeg", Vector3(bench_x + leg_x, 0.24, 1.25), Vector3(0.10, 0.48, 0.12), trim_material_for_park())
-	for lamp_x in [-5.3, 5.3]:
+	# Timber benches and planted beds at quieter corners.
+	for bench_pos in [Vector3(-5.8, 0, 3.4), Vector3(5.8, 0, 3.4), Vector3(-5.8, 0, -8.2), Vector3(5.8, 0, -8.2)]:
+		_add_parent_box(park, "ParkBenchSeat", bench_pos + Vector3(0, 0.48, 0), Vector3(2.0, 0.16, 0.62), walnut)
+		_add_parent_box(park, "ParkBenchBack", bench_pos + Vector3(0, 0.92, 0.26), Vector3(2.0, 0.72, 0.14), walnut)
+		for leg_x in [-0.72, 0.72]:
+			_add_parent_box(park, "ParkBenchLeg", bench_pos + Vector3(leg_x, 0.24, 0), Vector3(0.11, 0.48, 0.14), trim_material)
+	for planter_pos in [Vector3(-13.0, 0, 0), Vector3(13.0, 0, 0), Vector3(0, 0, 13.0), Vector3(0, 0, -13.0)]:
+		_add_parent_box(park, "LowPlanter", planter_pos + Vector3(0, 0.22, 0), Vector3(2.2, 0.42, 1.0), curb_material)
+	for lamp_pos in [Vector3(-12.5, 0, -3.5), Vector3(12.5, 0, -3.5), Vector3(-12.5, 0, 9.0), Vector3(12.5, 0, 9.0), Vector3(-3.5, 0, 12.5), Vector3(3.5, 0, -12.5)]:
 		var park_lamp := MeshInstance3D.new()
 		var lamp_mesh := CylinderMesh.new()
 		lamp_mesh.top_radius = 0.045
 		lamp_mesh.bottom_radius = 0.075
-		lamp_mesh.height = 2.8
+		lamp_mesh.height = 3.0
 		park_lamp.mesh = lamp_mesh
-		park_lamp.position = Vector3(lamp_x, 1.4, 0.4)
-		park_lamp.material_override = curb_material
+		park_lamp.position = lamp_pos + Vector3(0, 1.5, 0)
+		park_lamp.material_override = trim_material
 		park.add_child(park_lamp)
 		var lamp_globe := MeshInstance3D.new()
 		var globe_mesh := SphereMesh.new()
-		globe_mesh.radius = 0.17
-		globe_mesh.height = 0.34
+		globe_mesh.radius = 0.18
+		globe_mesh.height = 0.36
 		lamp_globe.mesh = globe_mesh
-		lamp_globe.position = Vector3(lamp_x, 2.85, 0.4)
+		lamp_globe.position = lamp_pos + Vector3(0, 3.0, 0)
 		lamp_globe.material_override = _glow_material(Color(1.0, 0.78, 0.44))
 		park.add_child(lamp_globe)
+
+	# Small play structure with a slide beside the eastern walking loop.
+	_add_parent_box(park, "PlaygroundPlatform", Vector3(10.8, 0.82, -8.2), Vector3(2.6, 0.22, 2.6), walnut)
+	_add_parent_box(park, "PlaygroundPostA", Vector3(9.7, 0.39, -9.2), Vector3(0.16, 0.78, 0.16), trim_material)
+	_add_parent_box(park, "PlaygroundPostB", Vector3(11.9, 0.39, -9.2), Vector3(0.16, 0.78, 0.16), trim_material)
+	_add_parent_box(park, "PlaygroundPostC", Vector3(9.7, 0.39, -7.2), Vector3(0.16, 0.78, 0.16), trim_material)
+	_add_parent_box(park, "PlaygroundPostD", Vector3(11.9, 0.39, -7.2), Vector3(0.16, 0.78, 0.16), trim_material)
+	var slide := MeshInstance3D.new()
+	var slide_mesh := BoxMesh.new()
+	slide_mesh.size = Vector3(1.2, 0.10, 3.2)
+	slide.mesh = slide_mesh
+	slide.position = Vector3(10.8, 0.46, -5.8)
+	slide.rotation.x = -0.28
+	slide.material_override = _mat(Color(0.15, 0.52, 0.82), 0.36)
+	park.add_child(slide)
+
 	var park_sign := Label3D.new()
 	park_sign.text = "CITY PARK"
-	park_sign.font_size = 58
+	park_sign.font_size = 66
 	park_sign.pixel_size = 0.012
-	park_sign.position = Vector3(0, 1.9, 7.0)
+	park_sign.position = Vector3(0, 2.0, 14.1)
 	park_sign.modulate = Color(0.88, 0.96, 0.88)
 	park.add_child(park_sign)
-
 
 func trim_material_for_park() -> StandardMaterial3D:
 	return _mat(Color(0.12, 0.15, 0.16), 0.48)
@@ -2452,51 +2477,52 @@ func _create_park_tree(parent: Node3D, local_position: Vector3, size_scale: floa
 func _create_parking_lot() -> void:
 	var parking := Node3D.new()
 	parking.name = "SouthEastCarPark"
-	parking.position = Vector3(48.0, 0.0, 48.0)
+	parking.position = Vector3(40.0, 0.0, 40.0)
 	add_child(parking)
-	var asphalt := _mat(Color(0.105, 0.12, 0.135), 0.94)
-	var markings := _mat(Color(0.94, 0.91, 0.77), 0.72)
+	var asphalt := _noise_material(Color(0.105, 0.12, 0.135), 0.94, 0.10, 3, 512)
+	var markings := _mat(Color(0.94, 0.91, 0.77), 0.68)
 	var curb := _mat(Color(0.48, 0.49, 0.47), 0.86)
-	_add_parent_box(parking, "ParkingAsphalt", Vector3(0, 0.04, 0), Vector3(14.3, 0.08, 14.3), asphalt)
+	var metal := _mat(Color(0.12, 0.15, 0.17), 0.42)
+	_add_parent_box(parking, "ParkingAsphalt", Vector3(0, 0.04, 0), Vector3(29.6, 0.08, 29.6), asphalt)
 	for side in [-1.0, 1.0]:
-		_add_parent_box(parking, "ParkingSideCurb", Vector3(side * 7.05, 0.13, 0), Vector3(0.20, 0.24, 14.2), curb)
-		_add_parent_box(parking, "ParkingEndCurb", Vector3(0, 0.13, side * 7.05), Vector3(14.2, 0.24, 0.20), curb)
+		_add_parent_box(parking, "ParkingSideCurb", Vector3(side * 14.78, 0.13, 0), Vector3(0.20, 0.24, 29.5), curb)
+		_add_parent_box(parking, "ParkingEndCurb", Vector3(0, 0.13, side * 14.78), Vector3(29.5, 0.24, 0.20), curb)
+	# Two clear rows of bays with a wide two-way driving aisle between them.
 	for row_sign in [-1.0, 1.0]:
-		for edge_index in range(4):
-			var edge_x := -6.0 + float(edge_index) * 4.0
-			_add_parent_box(parking, "ParkingBayLine", Vector3(edge_x, 0.10, row_sign * 4.25), Vector3(0.07, 0.025, 4.35), markings)
-		_add_parent_box(parking, "ParkingBayBackLine", Vector3(0, 0.10, row_sign * 6.4), Vector3(12.0, 0.025, 0.07), markings)
-	_add_parent_box(parking, "ParkingDriveAisle", Vector3(0, 0.085, 0), Vector3(12.2, 0.045, 2.6), _mat(Color(0.13, 0.145, 0.16), 0.92))
-	for car_index in range(4):
-		var x_pos := -4.0 + float(car_index % 2) * 8.0
-		var z_pos := -4.45 if car_index < 2 else 4.45
-		var color := [Color(0.62, 0.10, 0.075), Color(0.08, 0.30, 0.56), Color(0.68, 0.66, 0.58), Color(0.12, 0.15, 0.18)][car_index]
-		_create_parked_car(parking, Vector3(x_pos, 0, z_pos), color, PI if z_pos < 0 else 0.0, car_index)
+		for divider_x in [-12.5, -7.5, -2.5, 2.5, 7.5, 12.5]:
+			_add_parent_box(parking, "ParkingBayDivider", Vector3(divider_x, 0.10, row_sign * 8.35), Vector3(0.075, 0.025, 8.45), markings)
+		_add_parent_box(parking, "ParkingBayBackLine", Vector3(0, 0.10, row_sign * 12.55), Vector3(26.0, 0.025, 0.075), markings)
+	_add_parent_box(parking, "ParkingDriveAisle", Vector3(0, 0.085, 0), Vector3(27.0, 0.045, 6.8), _mat(Color(0.13, 0.145, 0.16), 0.92))
+	var parked_colors := [Color(0.62, 0.10, 0.075), Color(0.08, 0.30, 0.56), Color(0.68, 0.66, 0.58), Color(0.12, 0.15, 0.18), Color(0.48, 0.22, 0.12)]
+	var car_index := 0
+	for row_sign in [-1.0, 1.0]:
+		for x_pos in [-10.0, -5.0, 0.0, 5.0, 10.0]:
+			_create_parked_car(parking, Vector3(x_pos, 0, row_sign * 8.8), parked_colors[car_index % parked_colors.size()], PI if row_sign < 0 else 0.0, car_index)
+			car_index += 1
 	var parking_lamp := MeshInstance3D.new()
 	var pole := CylinderMesh.new()
 	pole.top_radius = 0.055
 	pole.bottom_radius = 0.10
-	pole.height = 4.4
+	pole.height = 5.0
 	parking_lamp.mesh = pole
-	parking_lamp.position = Vector3(5.7, 2.2, 5.6)
-	parking_lamp.material_override = trim_material_for_park()
+	parking_lamp.position = Vector3(13.0, 2.5, 13.0)
+	parking_lamp.material_override = metal
 	parking.add_child(parking_lamp)
 	var lamp_head := MeshInstance3D.new()
 	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.22
-	head_mesh.height = 0.42
+	head_mesh.radius = 0.24
+	head_mesh.height = 0.46
 	lamp_head.mesh = head_mesh
-	lamp_head.position = Vector3(5.7, 4.45, 5.6)
+	lamp_head.position = Vector3(13.0, 5.05, 13.0)
 	lamp_head.material_override = _glow_material(Color(1.0, 0.78, 0.46))
 	parking.add_child(lamp_head)
 	var sign := Label3D.new()
-	sign.text = "PARKING"
-	sign.font_size = 52
+	sign.text = "CITY PARKING"
+	sign.font_size = 58
 	sign.pixel_size = 0.013
-	sign.position = Vector3(0, 1.45, 7.15)
+	sign.position = Vector3(0, 1.65, 14.2)
 	sign.modulate = Color(0.9, 0.95, 1.0)
 	parking.add_child(sign)
-
 
 func _create_parked_car(parent: Node3D, local_position: Vector3, paint_color: Color, yaw: float, car_index: int) -> void:
 	var car := StaticBody3D.new()
