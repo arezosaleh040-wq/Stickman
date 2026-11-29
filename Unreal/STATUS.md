@@ -34,3 +34,10 @@
 - The district still uses Unreal built-in primitive meshes for greyboxing. It has not yet been compiled, placed in a saved map, rendered, or device-tested.
 - No final vehicle models, human rigs/animations, production foliage, authored volumetric cloud material, or finished PBR environment assets have been added. Do not interpret the visual brief as proof those assets exist.
 - See `Unreal/CITY_BLOCKOUT_SETUP.md` for editor placement steps and `Unreal/GRAPHICS.md` for the premium art requirements.
+
+## Ultimate visual direction update
+
+- Added `Unreal/ULTIMATE_VISUAL_PASS.md` with the complete UE5 cinematic art-quality checklist for roundabout, city, park, vehicles, pedestrians, sky, lighting, PBR materials, and mobile profiling.
+- Linked the premium visual pass from `Unreal/ART_DIRECTION.md`.
+- Raised Epic scalability starting targets for view distance, shadow resolution/distance, and anisotropic texture filtering in `DefaultScalability.ini`.
+- These are source/configuration and production-spec changes only. No final art assets have been generated, no Unreal Editor build has been run, and no Android performance result has been measured.
