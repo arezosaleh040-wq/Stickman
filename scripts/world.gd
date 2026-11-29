@@ -54,7 +54,9 @@ func _ready() -> void:
 	_create_city_decor()
 	_create_flying_birds()
 	_create_town()
-	_set_loading_progress(62, "GENERATING THE CITY")
+	_create_park()
+	_create_parking_lot()
+	_set_loading_progress(62, "GENERATING THE CITY, PARK AND PARKING")
 	await get_tree().process_frame
 	_create_landmarks()
 	_create_courthouse()
@@ -1010,38 +1012,52 @@ func _dim_traffic_material(index: int) -> StandardMaterial3D:
 
 func _create_traffic_car(axis: String, direction: int, start: float, index: int) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 7331+index*31+(1 if axis=="x" else 0)+direction*7
-	var paints := [Color(0.72,0.12,0.09),Color(0.08,0.34,0.62),Color(0.72,0.69,0.59),Color(0.12,0.16,0.19),Color(0.63,0.48,0.22)]
-	var paint := _mat(paints[rng.randi_range(0,paints.size()-1)],0.25)
-	var glass := _mat(Color(0.025,0.085,0.12),0.16)
-	var rubber := _mat(Color(0.018,0.02,0.023),0.95)
-	var chrome := _mat(Color(0.48,0.53,0.57),0.24)
-	var headlamp := _glow_material(Color(1.0,0.82,0.53))
-	var taillamp := _glow_material(Color(0.92,0.035,0.025))
+	rng.seed = 7331 + index * 31 + (1 if axis == "x" else 0) + direction * 7
+	var paints := [Color(0.72, 0.12, 0.09), Color(0.08, 0.34, 0.62), Color(0.72, 0.69, 0.59), Color(0.12, 0.16, 0.19), Color(0.63, 0.48, 0.22)]
+	var paint := _mat(paints[rng.randi_range(0, paints.size() - 1)], 0.2)
+	paint.metallic = 0.72
+	var glass := _mat(Color(0.018, 0.075, 0.105), 0.12)
+	glass.metallic = 0.24
+	var rubber := _mat(Color(0.018, 0.02, 0.023), 0.96)
+	var chrome := _mat(Color(0.58, 0.63, 0.67), 0.2)
+	chrome.metallic = 0.82
+	var headlamp := _glow_material(Color(1.0, 0.84, 0.58))
+	var taillamp := _glow_material(Color(0.95, 0.035, 0.025))
 	var car := AnimatableBody3D.new()
-	car.name = "TrafficCar_%s_%d_%d"%[axis,direction,index]
+	car.name = "TrafficCar_%s_%d_%d" % [axis, direction, index]
 	car.sync_to_physics = true
-	var lane := -float(direction)*2.1
-	if axis=="x":
-		car.position = Vector3(start,0,lane)
-		car.rotation.y = -PI*0.5 if direction>0 else PI*0.5
+	var lane := -float(direction) * 2.1
+	if axis == "x":
+		car.position = Vector3(start, 0, lane)
+		car.rotation.y = -PI * 0.5 if direction > 0 else PI * 0.5
 	else:
-		car.position = Vector3(lane,0,start)
-		car.rotation.y = PI if direction>0 else 0.0
+		car.position = Vector3(lane, 0, start)
+		car.rotation.y = PI if direction > 0 else 0.0
 	add_child(car)
-	_add_car_box(car,"Chassis",Vector3(1.9,0.4,3.55),Vector3(0,0.65,0),rubber)
-	_add_car_box(car,"Body",Vector3(2.05,0.62,3.8),Vector3(0,0.92,0),paint)
-	_add_car_box(car,"Hood",Vector3(1.92,0.18,1.02),Vector3(0,1.28,-1.32),paint)
-	_add_car_box(car,"Cabin",Vector3(1.62,0.72,1.85),Vector3(0,1.49,0.05),glass)
-	_add_car_box(car,"Roof",Vector3(1.52,0.12,1.65),Vector3(0,1.88,0.05),paint)
+	_add_car_box(car, "Chassis", Vector3(1.9, 0.4, 3.55), Vector3(0, 0.65, 0), rubber)
+	_add_car_box(car, "Body", Vector3(2.05, 0.62, 3.8), Vector3(0, 0.92, 0), paint)
+	_add_car_box(car, "Hood", Vector3(1.92, 0.18, 1.02), Vector3(0, 1.28, -1.32), paint)
+	_add_car_box(car, "Cabin", Vector3(1.62, 0.72, 1.85), Vector3(0, 1.49, 0.05), glass)
+	_add_car_box(car, "Roof", Vector3(1.52, 0.12, 1.65), Vector3(0, 1.88, 0.05), paint)
+	_add_car_box(car, "FrontWindshield", Vector3(1.42, 0.48, 0.075), Vector3(0, 1.52, -0.91), glass)
+	_add_car_box(car, "RearWindshield", Vector3(1.38, 0.46, 0.075), Vector3(0, 1.52, 1.02), glass)
+	_add_car_box(car, "FrontBumper", Vector3(2.0, 0.20, 0.16), Vector3(0, 0.63, -1.96), chrome)
+	_add_car_box(car, "RearBumper", Vector3(2.0, 0.20, 0.16), Vector3(0, 0.63, 1.96), chrome)
+	_add_car_box(car, "FrontGrille", Vector3(0.68, 0.23, 0.045), Vector3(0, 0.99, -1.955), rubber)
+	for side in [-1.0, 1.0]:
+		_add_car_box(car, "SideWindowFront", Vector3(0.07, 0.43, 0.75), Vector3(side * 0.835, 1.50, -0.45), glass)
+		_add_car_box(car, "SideWindowRear", Vector3(0.07, 0.43, 0.64), Vector3(side * 0.835, 1.50, 0.52), glass)
+		_add_car_box(car, "SideMirror", Vector3(0.18, 0.15, 0.26), Vector3(side * 1.03, 1.43, -0.66), chrome)
+		_add_car_box(car, "DoorHandleFront", Vector3(0.045, 0.055, 0.28), Vector3(side * 1.04, 1.03, -0.38), chrome)
+		_add_car_box(car, "DoorHandleRear", Vector3(0.045, 0.055, 0.25), Vector3(side * 1.04, 1.03, 0.54), chrome)
 	var vehicle_collision := CollisionShape3D.new()
 	var vehicle_shape := BoxShape3D.new()
-	vehicle_shape.size = Vector3(2.1,1.55,3.9)
+	vehicle_shape.size = Vector3(2.1, 1.55, 3.9)
 	vehicle_collision.shape = vehicle_shape
 	vehicle_collision.position.y = 1.0
 	car.add_child(vehicle_collision)
-	for side in [-1.0,1.0]:
-		for axle in [-1.0,1.0]:
+	for side in [-1.0, 1.0]:
+		for axle in [-1.0, 1.0]:
 			var wheel := MeshInstance3D.new()
 			wheel.name = "Wheel"
 			var wheel_mesh := CylinderMesh.new()
@@ -1049,24 +1065,23 @@ func _create_traffic_car(axis: String, direction: int, start: float, index: int)
 			wheel_mesh.bottom_radius = 0.37
 			wheel_mesh.height = 0.22
 			wheel.mesh = wheel_mesh
-			wheel.position = Vector3(side,0.48,axle*1.22)
-			wheel.rotation.z = PI*0.5
+			wheel.position = Vector3(side, 0.48, axle * 1.22)
+			wheel.rotation.z = PI * 0.5
 			wheel.material_override = rubber
 			car.add_child(wheel)
 			var hub := MeshInstance3D.new()
 			var hub_mesh := CylinderMesh.new()
-			hub_mesh.top_radius = 0.15
-			hub_mesh.bottom_radius = 0.15
+			hub_mesh.top_radius = 0.16
+			hub_mesh.bottom_radius = 0.16
 			hub_mesh.height = 0.23
 			hub.mesh = hub_mesh
 			hub.position = wheel.position
-			hub.rotation.z = PI*0.5
+			hub.rotation.z = PI * 0.5
 			hub.material_override = chrome
 			car.add_child(hub)
-		_add_car_box(car,"Headlight",Vector3(0.42,0.16,0.06),Vector3(side*0.66,0.98,-1.94),headlamp)
-		_add_car_box(car,"TailLight",Vector3(0.34,0.18,0.06),Vector3(side*0.69,0.98,1.94),taillamp)
-	traffic_cars.append({"root":car,"axis":axis,"direction":direction,"position":start,"speed":rng.randf_range(5.0,7.0),"lane":lane})
-
+		_add_car_box(car, "Headlight", Vector3(0.42, 0.16, 0.06), Vector3(side * 0.66, 0.98, -1.94), headlamp)
+		_add_car_box(car, "TailLight", Vector3(0.34, 0.18, 0.06), Vector3(side * 0.69, 0.98, 1.94), taillamp)
+	traffic_cars.append({"root": car, "axis": axis, "direction": direction, "position": start, "speed": rng.randf_range(5.0, 7.0), "lane": lane})
 
 func _add_car_box(parent: Node3D, label: String, dimensions: Vector3, pos: Vector3, material: Material) -> void:
 	var mesh_instance := MeshInstance3D.new()
@@ -1133,7 +1148,9 @@ func _create_town() -> void:
 	rng.seed = 4127
 	for x in range(-6, 7):
 		for z in range(-6, 7):
-			if abs(x) <= 1 or abs(z) <= 1:
+			var reserved_park_plot := x == -3 and z == -3
+			var reserved_parking_plot := x == 3 and z == 3
+			if abs(x) <= 1 or abs(z) <= 1 or reserved_park_plot or reserved_parking_plot:
 				continue
 			var width := rng.randf_range(6.0, 9.0)
 			var depth := rng.randf_range(6.0, 9.0)
@@ -1150,12 +1167,13 @@ func _create_town() -> void:
 			building.add_child(facade)
 			var roof := MeshInstance3D.new()
 			var roof_mesh := BoxMesh.new()
-			roof_mesh.size = Vector3(width + 0.35, 0.22, depth + 0.35)
+			roof_mesh.size = Vector3(width + 0.55, 0.28, depth + 0.55)
 			roof.mesh = roof_mesh
-			roof.position.y = height * 0.5 + 0.12
-			roof.material_override = _mat(Color(0.12, 0.14, 0.17), 0.82)
+			roof.position.y = height * 0.5 + 0.14
+			roof.material_override = _mat(Color(0.105, 0.125, 0.15), 0.72)
 			building.add_child(roof)
 			_add_windows(building, width, height, depth)
+			_add_building_details(building, width, height, depth)
 			var collision := CollisionShape3D.new()
 			var shape := BoxShape3D.new()
 			shape.size = Vector3(width, height, depth)
@@ -1163,17 +1181,21 @@ func _create_town() -> void:
 			building.add_child(collision)
 
 func _add_windows(parent: Node3D, width: float, height: float, depth: float) -> void:
-	var glass := _mat(Color(0.08, 0.24, 0.32), 0.22)
+	var glass := _mat(Color(0.055, 0.18, 0.25), 0.12)
+	glass.metallic = 0.26
+	var frame := _mat(Color(0.20, 0.23, 0.25), 0.36)
+	frame.metallic = 0.56
 	for floor_index in range(int(height / 3.0)):
 		for side in [-1, 1]:
 			for column in range(2):
-				var window := MeshInstance3D.new()
-				var pane := BoxMesh.new()
-				pane.size = Vector3(0.85, 1.15, 0.07)
-				window.mesh = pane
-				window.position = Vector3((column - 0.5) * width * 0.48, -height * 0.5 + 1.8 + floor_index * 3.0, side * (depth * 0.5 + 0.045))
-				window.material_override = glass
-				parent.add_child(window)
+				var x_pos := (float(column) - 0.5) * width * 0.48
+				var y_pos := -height * 0.5 + 1.8 + float(floor_index) * 3.0
+				var z_pos := float(side) * (depth * 0.5 + 0.055)
+				_add_parent_box(parent, "FacadeGlass_%d_%d_%d" % [floor_index, side, column], Vector3(x_pos, y_pos, z_pos), Vector3(0.96, 1.28, 0.07), glass)
+				_add_parent_box(parent, "WindowFrameLeft", Vector3(x_pos - 0.53, y_pos, z_pos), Vector3(0.075, 1.48, 0.12), frame)
+				_add_parent_box(parent, "WindowFrameRight", Vector3(x_pos + 0.53, y_pos, z_pos), Vector3(0.075, 1.48, 0.12), frame)
+				_add_parent_box(parent, "WindowFrameTop", Vector3(x_pos, y_pos + 0.70, z_pos), Vector3(1.12, 0.075, 0.12), frame)
+				_add_parent_box(parent, "WindowFrameBottom", Vector3(x_pos, y_pos - 0.70, z_pos), Vector3(1.12, 0.075, 0.12), frame)
 
 func _create_roundabout() -> void:
 	var plaza := StaticBody3D.new()
@@ -1593,7 +1615,9 @@ func _spawn_service(title: String, info: String, kind: String, pos: Vector3, tin
 
 func _create_player() -> void:
 	var player := PLAYER_SCENE.instantiate()
-	player.position = Vector3(0, 0.14, 10)
+	# New games begin inside the two-storey player home. Existing saves still
+	# restore the saved position through SaveSystem in the player script.
+	player.position = Vector3(500.0, 0.14, 500.0)
 	add_child(player)
 
 func _create_world_hud() -> void:
@@ -1617,47 +1641,85 @@ func _mat(color: Color, roughness: float) -> StandardMaterial3D:
 	return material
 
 func _create_sample_interior() -> void:
-	var room_center := Vector3(500, 0, 500)
-	var stone := _mat(Color(0.34, 0.32, 0.29), 0.9)
+	var room_center := Vector3(500.0, 0.0, 500.0)
+	var exterior_stone := _noise_material(Color(0.42, 0.43, 0.43), 0.84, 0.10, 4, 512)
+	var interior_wall := _mat(Color(0.78, 0.75, 0.67), 0.9)
+	var floor_material := _noise_material(Color(0.38, 0.31, 0.24), 0.72, 0.16, 4, 512)
+	var trim_material := _mat(Color(0.16, 0.19, 0.22), 0.42)
+
+	# Ground floor and its collision.
+	var floor_body := StaticBody3D.new()
+	floor_body.name = "PlayerHomeGroundFloor"
+	floor_body.position = room_center + Vector3(0, -0.22, 0)
+	add_child(floor_body)
 	var floor_mesh := MeshInstance3D.new()
 	var floor_box := BoxMesh.new()
-	floor_box.size = Vector3(14, 0.35, 12)
+	floor_box.size = Vector3(20.0, 0.44, 18.0)
 	floor_mesh.mesh = floor_box
-	floor_mesh.position = room_center
-	floor_mesh.material_override = stone
-	add_child(floor_mesh)
-	_create_interior_furniture(room_center)
-	_create_storage_chest(room_center)
-	var floor_body := StaticBody3D.new()
-	floor_body.position = room_center
-	add_child(floor_body)
+	floor_mesh.material_override = floor_material
+	floor_body.add_child(floor_mesh)
 	var floor_collision := CollisionShape3D.new()
 	var floor_shape := BoxShape3D.new()
-	floor_shape.size = Vector3(14, 0.35, 12)
+	floor_shape.size = floor_box.size
 	floor_collision.shape = floor_shape
 	floor_body.add_child(floor_collision)
-	for wall_data in [
-		[Vector3(0, 2, -6), Vector3(14, 4, 0.35)],
-		[Vector3(-7, 2, 0), Vector3(0.35, 4, 12)],
-		[Vector3(7, 2, 0), Vector3(0.35, 4, 12)],
-		[Vector3(0, 2, 6), Vector3(14, 4, 0.35)]
-	]:
-		var wall := StaticBody3D.new()
-		wall.position = room_center + wall_data[0]
-		add_child(wall)
-		var wall_mesh := MeshInstance3D.new()
-		var wall_box := BoxMesh.new()
-		wall_box.size = wall_data[1]
-		wall_mesh.mesh = wall_box
-		wall_mesh.material_override = stone
-		wall.add_child(wall_mesh)
-		var wall_collision := CollisionShape3D.new()
-		var wall_shape := BoxShape3D.new()
-		wall_shape.size = wall_data[1]
-		wall_collision.shape = wall_shape
-		wall.add_child(wall_collision)
-	_spawn_door("Townhouse Door", "Enter the furnished starter townhouse.", Vector3(7, 1, 10), room_center + Vector3(0, 1, 3), "You entered the townhouse.")
-	_spawn_door("Exit Townhouse", "Return to the city plaza.", room_center + Vector3(0, 1, 5), Vector3(7, 1, 12), "You returned to the city.")
+
+	# Two-storey exterior shell with a real opening for the front door.
+	_add_home_wall(room_center, Vector3(0, 3.65, -8.82), Vector3(20.0, 7.3, 0.36), exterior_stone, "HomeBackWall")
+	_add_home_wall(room_center, Vector3(-9.82, 3.65, 0), Vector3(0.36, 7.3, 18.0), exterior_stone, "HomeLeftWall")
+	_add_home_wall(room_center, Vector3(9.82, 3.65, 0), Vector3(0.36, 7.3, 18.0), exterior_stone, "HomeRightWall")
+	_add_home_wall(room_center, Vector3(-5.55, 3.65, 8.82), Vector3(8.9, 7.3, 0.36), exterior_stone, "HomeFrontLeftWall")
+	_add_home_wall(room_center, Vector3(5.55, 3.65, 8.82), Vector3(8.9, 7.3, 0.36), exterior_stone, "HomeFrontRightWall")
+	_add_home_wall(room_center, Vector3(0, 6.58, 8.82), Vector3(2.2, 1.45, 0.36), exterior_stone, "HomeDoorHeader")
+
+	# Upper level is split into sections to leave a clear stairwell.
+	_add_home_platform(room_center, Vector3(0, 3.76, -5.72), Vector3(19.1, 0.36, 6.0), floor_material, "UpperRearFloor")
+	_add_home_platform(room_center, Vector3(-4.0, 3.76, -1.25), Vector3(11.0, 0.36, 3.0), floor_material, "UpperWestFloor")
+	_add_home_platform(room_center, Vector3(6.65, 3.76, -2.1), Vector3(5.7, 0.36, 3.25), floor_material, "UpperStairLanding")
+	_add_home_wall(room_center, Vector3(0.0, 5.42, -5.5), Vector3(0.18, 3.0, 5.7), interior_wall, "UpperBedroomPartition")
+	_add_home_wall(room_center, Vector3(4.0, 5.42, -5.5), Vector3(0.18, 3.0, 5.7), interior_wall, "UpperRoomDivider")
+
+	# Stair treads with individual collision, so the upper floor is reachable.
+	for step_index in range(12):
+		var step_top := float(step_index + 1) * 0.31
+		var step_z := 6.75 - (float(step_index) + 0.5) * 0.68
+		var stair_step := StaticBody3D.new()
+		stair_step.name = "HomeStair_%02d" % step_index
+		stair_step.position = room_center + Vector3(6.65, step_top - 0.155, step_z)
+		add_child(stair_step)
+		var tread := MeshInstance3D.new()
+		var tread_box := BoxMesh.new()
+		tread_box.size = Vector3(2.2, 0.31, 0.74)
+		tread.mesh = tread_box
+		tread.material_override = trim_material
+		stair_step.add_child(tread)
+		var tread_collision := CollisionShape3D.new()
+		var tread_shape := BoxShape3D.new()
+		tread_shape.size = tread_box.size
+		tread_collision.shape = tread_shape
+		stair_step.add_child(tread_collision)
+
+	# Roof / ceiling, front glazing, and warm interior lighting.
+	var roof := MeshInstance3D.new()
+	var roof_mesh := BoxMesh.new()
+	roof_mesh.size = Vector3(20.2, 0.32, 18.2)
+	roof.mesh = roof_mesh
+	roof.position = room_center + Vector3(0, 7.38, 0)
+	roof.material_override = trim_material
+	add_child(roof)
+	for window_x in [-6.2, 6.2]:
+		for floor_y in [2.45, 5.35]:
+			_add_room_box("HomeWindowFrame", room_center + Vector3(window_x, floor_y, 8.64), Vector3(2.15, 1.72, 0.12), trim_material)
+			_add_room_box("HomeWindowGlass", room_center + Vector3(window_x, floor_y, 8.55), Vector3(1.78, 1.35, 0.045), _mat(Color(0.075, 0.22, 0.31), 0.12))
+	for light_pos in [Vector3(-5.0, 6.95, -5.0), Vector3(0.0, 6.95, 1.0), Vector3(-5.0, 2.95, 1.5)]:
+		_add_room_box("WarmCeilingLight", room_center + light_pos, Vector3(1.05, 0.08, 0.42), _glow_material(Color(1.0, 0.73, 0.42)))
+
+	_create_interior_furniture(room_center)
+	_create_storage_chest(room_center)
+	_create_home_door(room_center)
+	_create_home_marker(room_center)
+	_spawn_door("Townhouse Entrance", "Return to the city through the front entrance.", Vector3(7, 1, 10), room_center + Vector3(0, 0.18, 6.2), "Welcome home.")
+	_spawn_door("Exit Player Home", "Return to the city plaza.", room_center + Vector3(4.0, 1.0, 7.0), Vector3(7, 1, 12), "You returned to the city.")
 
 func _create_storage_chest(room_center: Vector3) -> void:
 	var chest := StaticBody3D.new()
@@ -1742,81 +1804,34 @@ func _create_residents() -> void:
 		add_child(npc)
 
 func _create_city_decor() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 70261
-	for i in range(-5, 6):
-		for side in [-1, 1]:
-			var tree_position := Vector3(float(i) * 18.0, 0.0, float(side) * 32.0)
-			var tree := Node3D.new()
-			tree.name = "WindTree_%02d_%d" % [i + 5, side]
-			tree.position = tree_position
-			tree.set_meta("wind_phase", rng.randf_range(0.0, TAU))
-			tree.set_meta("wind_strength", rng.randf_range(0.72, 1.28))
-			tree.add_to_group("wind_trees")
-			add_child(tree)
-			wind_trees.append(tree)
-
-			var trunk := MeshInstance3D.new()
-			var trunk_mesh := CylinderMesh.new()
-			trunk_mesh.top_radius = 0.19
-			trunk_mesh.bottom_radius = 0.31
-			trunk_mesh.height = 2.25
-			trunk_mesh.radial_segments = 10
-			trunk.mesh = trunk_mesh
-			trunk.position.y = 1.12
-			trunk.material_override = bark_material
-			tree.add_child(trunk)
-
-			for branch_side in [-1, 1]:
-				var branch := MeshInstance3D.new()
-				var branch_mesh := CylinderMesh.new()
-				branch_mesh.top_radius = 0.065
-				branch_mesh.bottom_radius = 0.12
-				branch_mesh.height = 1.05
-				branch.mesh = branch_mesh
-				branch.position = Vector3(float(branch_side) * 0.34, 1.85, 0.0)
-				branch.rotation.z = -float(branch_side) * 0.72
-				branch.material_override = bark_material
-				tree.add_child(branch)
-
-			var crown_specs := [
-				[Vector3(0.0, 2.95, 0.0), 1.22, 2.25, Color(0.13, 0.34, 0.18)],
-				[Vector3(-0.72, 2.72, 0.08), 0.78, 1.48, Color(0.16, 0.39, 0.20)],
-				[Vector3(0.72, 2.76, -0.06), 0.82, 1.52, Color(0.11, 0.30, 0.16)],
-				[Vector3(0.0, 3.48, -0.22), 0.76, 1.42, Color(0.19, 0.40, 0.21)]
-			]
-			for crown_index in range(crown_specs.size()):
-				var spec: Array = crown_specs[crown_index]
-				var crown := MeshInstance3D.new()
-				var crown_mesh := SphereMesh.new()
-				crown_mesh.radius = float(spec[1])
-				crown_mesh.height = float(spec[2])
-				crown_mesh.radial_segments = 12
-				crown_mesh.rings = 8
-				crown.mesh = crown_mesh
-				crown.position = spec[0]
-				crown.material_override = _leaf_material(spec[3], rng.randf_range(0.0, TAU), rng.randf_range(0.055, 0.105))
-				tree.add_child(crown)
+	# Street corridors stay clear; all dense planting is grouped into the city park.
 	for i in range(-4, 5):
 		for side in [-1, 1]:
 			var lamp := MeshInstance3D.new()
+			lamp.name = "StreetLamp_%d_%d" % [i, side]
 			var pole := CylinderMesh.new()
-			pole.top_radius = 0.07
-			pole.bottom_radius = 0.1
-			pole.height = 4.2
+			pole.top_radius = 0.055
+			pole.bottom_radius = 0.105
+			pole.height = 4.6
 			lamp.mesh = pole
-			lamp.position = Vector3(float(i) * 22.0 + 9.0, 2.1, float(side) * 10.5)
-			lamp.material_override = _mat(Color(0.12, 0.14, 0.17), 0.48)
+			lamp.position = Vector3(float(i) * 22.0 + 9.0, 2.3, float(side) * 10.5)
+			lamp.material_override = _mat(Color(0.10, 0.13, 0.17), 0.42)
 			add_child(lamp)
+			var arm := MeshInstance3D.new()
+			var arm_mesh := BoxMesh.new()
+			arm_mesh.size = Vector3(0.8, 0.08, 0.08)
+			arm.mesh = arm_mesh
+			arm.position = lamp.position + Vector3(0.34, 2.02, 0)
+			arm.material_override = _mat(Color(0.12, 0.15, 0.18), 0.38)
+			add_child(arm)
 			var lantern := MeshInstance3D.new()
 			var globe := SphereMesh.new()
-			globe.radius = 0.24
-			globe.height = 0.48
+			globe.radius = 0.19
+			globe.height = 0.38
 			lantern.mesh = globe
-			lantern.position = lamp.position + Vector3.UP * 2.0
-			lantern.material_override = _mat(Color(0.95, 0.72, 0.36), 0.22)
+			lantern.position = lamp.position + Vector3(0.62, 1.96, 0)
+			lantern.material_override = _glow_material(Color(1.0, 0.72, 0.38))
 			add_child(lantern)
-
 
 func _create_flying_birds() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -2079,20 +2094,59 @@ func _create_staircase(label: String, start: Vector3, forward: Vector3, step_cou
 
 
 func _create_interior_furniture(center: Vector3) -> void:
-	var wood := _mat(Color(0.28, 0.14, 0.075), 0.72)
-	var fabric := _mat(Color(0.12, 0.3, 0.42), 0.86)
-	var cream := _mat(Color(0.72, 0.63, 0.47), 0.9)
-	_add_room_box("BedBase", center + Vector3(-3.8, 0.65, -2.2), Vector3(2.5, 0.55, 3.2), wood)
-	_add_room_box("BedMattress", center + Vector3(-3.8, 1.05, -2.2), Vector3(2.4, 0.3, 3.1), cream)
-	_add_room_box("BedPillow", center + Vector3(-3.8, 1.28, -3.35), Vector3(1.3, 0.2, 0.65), fabric)
-	_add_room_box("DiningTable", center + Vector3(2.6, 1.0, -2.1), Vector3(2.5, 0.18, 1.5), wood)
-	for leg_x in [-1.0, 1.0]:
-		for leg_z in [-0.55, 0.55]:
-			_add_room_box("TableLeg", center + Vector3(2.6 + leg_x, 0.5, -2.1 + leg_z), Vector3(0.16, 0.9, 0.16), wood)
-	_add_room_box("SofaSeat", center + Vector3(2.5, 0.65, 2.0), Vector3(3.0, 0.45, 1.0), fabric)
-	_add_room_box("SofaBack", center + Vector3(2.5, 1.2, 2.45), Vector3(3.0, 0.9, 0.25), fabric)
-	_add_room_box("Bookshelf", center + Vector3(-5.7, 1.4, 2.0), Vector3(0.7, 2.8, 2.2), wood)
-	_add_room_box("KitchenCounter", center + Vector3(0.0, 0.85, -5.0), Vector3(3.0, 1.6, 0.8), cream)
+	var walnut := _mat(Color(0.25, 0.12, 0.065), 0.48)
+	var cream := _mat(Color(0.83, 0.77, 0.66), 0.82)
+	var fabric := _mat(Color(0.12, 0.28, 0.39), 0.78)
+	var dark_fabric := _mat(Color(0.055, 0.095, 0.13), 0.86)
+	var steel := _mat(Color(0.42, 0.48, 0.52), 0.28)
+	var cabinet := _mat(Color(0.20, 0.25, 0.29), 0.52)
+	var countertop := _mat(Color(0.64, 0.65, 0.62), 0.28)
+
+	# Ground-floor living room.
+	_add_room_box("LivingSofaBase", center + Vector3(-5.6, 0.62, 3.7), Vector3(4.4, 0.48, 1.25), fabric)
+	_add_room_box("LivingSofaBack", center + Vector3(-5.6, 1.25, 4.18), Vector3(4.4, 0.88, 0.28), dark_fabric)
+	_add_room_box("LivingSofaArmLeft", center + Vector3(-7.55, 1.0, 3.7), Vector3(0.35, 0.8, 1.3), fabric)
+	_add_room_box("LivingSofaArmRight", center + Vector3(-3.65, 1.0, 3.7), Vector3(0.35, 0.8, 1.3), fabric)
+	_add_room_box("CoffeeTableTop", center + Vector3(-1.7, 0.62, 3.2), Vector3(2.2, 0.16, 1.25), walnut)
+	for leg_x in [-0.82, 0.82]:
+		for leg_z in [-0.42, 0.42]:
+			_add_room_box("CoffeeTableLeg", center + Vector3(-1.7 + leg_x, 0.32, 3.2 + leg_z), Vector3(0.12, 0.55, 0.12), walnut)
+	_add_room_box("TVConsole", center + Vector3(-5.5, 0.48, -0.7), Vector3(4.3, 0.72, 0.55), walnut)
+	_add_room_box("TelevisionScreen", center + Vector3(-5.5, 1.55, -0.85), Vector3(3.1, 1.65, 0.12), _mat(Color(0.018, 0.03, 0.045), 0.16))
+
+	# L-shaped kitchen with cabinets, worktops, island, sink, stove and fridge.
+	_add_room_box("KitchenLowerCabinetsBack", center + Vector3(-5.1, 0.48, -7.25), Vector3(8.4, 0.92, 1.0), cabinet)
+	_add_room_box("KitchenCounterBack", center + Vector3(-5.1, 1.02, -7.25), Vector3(8.55, 0.16, 1.08), countertop)
+	_add_room_box("KitchenLowerCabinetsSide", center + Vector3(-9.05, 0.48, -4.65), Vector3(1.0, 0.92, 4.2), cabinet)
+	_add_room_box("KitchenCounterSide", center + Vector3(-9.05, 1.02, -4.65), Vector3(1.08, 0.16, 4.25), countertop)
+	_add_room_box("KitchenUpperCabinets", center + Vector3(-5.1, 2.0, -8.0), Vector3(7.6, 1.55, 0.32), walnut)
+	_add_room_box("KitchenIslandBase", center + Vector3(-1.2, 0.52, -5.3), Vector3(3.2, 1.0, 1.35), walnut)
+	_add_room_box("KitchenIslandTop", center + Vector3(-1.2, 1.1, -5.3), Vector3(3.35, 0.16, 1.48), countertop)
+	_add_room_box("KitchenSink", center + Vector3(-6.4, 1.13, -7.2), Vector3(1.2, 0.08, 0.65), steel)
+	_add_room_box("KitchenStove", center + Vector3(-3.6, 1.13, -7.2), Vector3(1.2, 0.08, 0.72), steel)
+	_add_room_box("KitchenFridge", center + Vector3(-8.65, 1.45, -2.0), Vector3(1.15, 2.9, 1.15), _mat(Color(0.66, 0.70, 0.72), 0.24))
+	_add_room_box("FridgeHandle", center + Vector3(-8.02, 1.48, -2.0), Vector3(0.06, 0.68, 0.08), steel)
+
+	# Dining table and chairs.
+	_add_room_box("DiningTableTop", center + Vector3(1.1, 1.0, -1.5), Vector3(3.0, 0.18, 1.75), walnut)
+	for leg_x in [-1.15, 1.15]:
+		for leg_z in [-0.65, 0.65]:
+			_add_room_box("DiningTableLeg", center + Vector3(1.1 + leg_x, 0.5, -1.5 + leg_z), Vector3(0.16, 0.95, 0.16), walnut)
+	for chair_pos in [Vector3(-0.7, 0.55, -3.0), Vector3(2.9, 0.55, -3.0), Vector3(-0.7, 0.55, 0.0), Vector3(2.9, 0.55, 0.0)]:
+		_add_room_box("DiningChairSeat", center + chair_pos, Vector3(0.75, 0.16, 0.72), fabric)
+		_add_room_box("DiningChairBack", center + chair_pos + Vector3(0, 0.48, 0.28), Vector3(0.75, 0.82, 0.14), fabric)
+
+	# Upstairs bedrooms, wardrobe and work/study corner.
+	_add_room_box("MainBedBase", center + Vector3(-5.4, 4.35, -5.8), Vector3(3.1, 0.55, 3.8), walnut)
+	_add_room_box("MainBedMattress", center + Vector3(-5.4, 4.72, -5.8), Vector3(3.0, 0.30, 3.7), cream)
+	_add_room_box("MainBedPillows", center + Vector3(-5.4, 4.92, -7.15), Vector3(2.0, 0.18, 0.65), fabric)
+	_add_room_box("BedroomWardrobe", center + Vector3(-8.3, 5.15, -3.5), Vector3(1.4, 2.65, 1.0), walnut)
+	_add_room_box("SecondBedBase", center + Vector3(5.2, 4.35, -5.8), Vector3(2.8, 0.55, 3.5), walnut)
+	_add_room_box("SecondBedMattress", center + Vector3(5.2, 4.72, -5.8), Vector3(2.7, 0.3, 3.4), cream)
+	_add_room_box("StudyDesk", center + Vector3(1.7, 4.5, -3.65), Vector3(2.8, 0.16, 1.1), walnut)
+	_add_room_box("StudyDeskLegLeft", center + Vector3(0.55, 4.05, -3.65), Vector3(0.12, 0.9, 0.12), walnut)
+	_add_room_box("StudyDeskLegRight", center + Vector3(2.85, 4.05, -3.65), Vector3(0.12, 0.9, 0.12), walnut)
+	_add_room_box("StudyMonitor", center + Vector3(1.7, 5.05, -4.0), Vector3(1.25, 0.85, 0.12), _mat(Color(0.025, 0.045, 0.065), 0.18))
 
 func _add_room_box(label: String, pos: Vector3, dimensions: Vector3, material: Material) -> void:
 	var furniture := MeshInstance3D.new()
@@ -2103,3 +2157,393 @@ func _add_room_box(label: String, pos: Vector3, dimensions: Vector3, material: M
 	furniture.position = pos
 	furniture.material_override = material
 	add_child(furniture)
+
+
+func _add_parent_box(parent: Node3D, label: String, local_position: Vector3, dimensions: Vector3, material: Material) -> MeshInstance3D:
+	var item := MeshInstance3D.new()
+	item.name = label
+	var box := BoxMesh.new()
+	box.size = dimensions
+	item.mesh = box
+	item.position = local_position
+	item.material_override = material
+	parent.add_child(item)
+	return item
+
+
+func _add_building_details(building: Node3D, width: float, height: float, depth: float) -> void:
+	var trim := _mat(Color(0.24, 0.27, 0.29), 0.42)
+	trim.metallic = 0.38
+	var accent := _mat(Color(0.51, 0.43, 0.32), 0.58)
+	var dark_glass := _mat(Color(0.025, 0.075, 0.10), 0.16)
+	dark_glass.metallic = 0.22
+	_add_parent_box(building, "FacadeBaseCourse", Vector3(0, -height * 0.5 + 0.24, depth * 0.5 + 0.045), Vector3(width + 0.18, 0.34, 0.13), trim)
+	_add_parent_box(building, "RoofCornice", Vector3(0, height * 0.5 - 0.04, depth * 0.5 + 0.06), Vector3(width + 0.4, 0.22, 0.18), accent)
+	for side_x in [-1.0, 1.0]:
+		for side_z in [-1.0, 1.0]:
+			_add_parent_box(building, "FacadeCornerTrim", Vector3(side_x * (width * 0.5 - 0.11), 0, side_z * (depth * 0.5 + 0.055)), Vector3(0.16, height, 0.14), trim)
+	var entrance_y := -height * 0.5 + 1.18
+	_add_parent_box(building, "BuildingEntranceDoor", Vector3(0, entrance_y, depth * 0.5 + 0.085), Vector3(1.18, 2.28, 0.12), trim)
+	_add_parent_box(building, "EntranceCanopy", Vector3(0, entrance_y + 1.45, depth * 0.5 + 0.48), Vector3(2.0, 0.13, 0.95), accent)
+	_add_parent_box(building, "EntranceGlass", Vector3(0, entrance_y + 0.1, depth * 0.5 + 0.155), Vector3(0.72, 1.72, 0.045), dark_glass)
+	var upper_floors := clampi(int(height / 3.0) - 1, 0, 3)
+	for floor_index in range(upper_floors):
+		var balcony_y := -height * 0.5 + 3.05 + float(floor_index) * 3.0
+		var balcony_z := depth * 0.5 + 0.58
+		_add_parent_box(building, "BalconySlab", Vector3(0, balcony_y - 0.55, balcony_z), Vector3(2.45, 0.13, 1.05), accent)
+		_add_parent_box(building, "BalconyFrontRail", Vector3(0, balcony_y - 0.08, balcony_z + 0.48), Vector3(2.42, 0.12, 0.10), trim)
+		for rail_x in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+			_add_parent_box(building, "BalconyRailPost", Vector3(rail_x * 1.12, balcony_y - 0.31, balcony_z + 0.48), Vector3(0.065, 0.52, 0.075), trim)
+		var sign := MeshInstance3D.new()
+		var sign_mesh := BoxMesh.new()
+		sign_mesh.size = Vector3(1.45, 0.24, 0.07)
+		sign.mesh = sign_mesh
+		sign.position = Vector3(0, height * 0.5 - 0.62, depth * 0.5 + 0.08)
+		sign.material_override = accent
+		building.add_child(sign)
+
+
+func _add_home_wall(center: Vector3, local_position: Vector3, dimensions: Vector3, material: Material, label: String) -> void:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.position = center + local_position
+	add_child(body)
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = dimensions
+	mesh.mesh = box
+	mesh.material_override = material
+	body.add_child(mesh)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = dimensions
+	collision.shape = shape
+	body.add_child(collision)
+
+
+func _add_home_platform(center: Vector3, local_position: Vector3, dimensions: Vector3, material: Material, label: String) -> void:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.position = center + local_position
+	add_child(body)
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = dimensions
+	mesh.mesh = box
+	mesh.material_override = material
+	body.add_child(mesh)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = dimensions
+	collision.shape = shape
+	body.add_child(collision)
+
+
+func _create_home_door(center: Vector3) -> void:
+	var pivot := StaticBody3D.new()
+	pivot.name = "InteractivePlayerHomeDoor"
+	pivot.set_script(load("res://scripts/hinged_door.gd"))
+	pivot.set("display_name", "Player Home Front Door")
+	pivot.position = center + Vector3(-1.02, 0.0, 8.63)
+	add_child(pivot)
+	var door_material := _mat(Color(0.16, 0.24, 0.28), 0.3)
+	door_material.metallic = 0.28
+	var panel := MeshInstance3D.new()
+	panel.name = "FrontDoorPanel"
+	var panel_mesh := BoxMesh.new()
+	panel_mesh.size = Vector3(2.0, 2.85, 0.16)
+	panel.mesh = panel_mesh
+	panel.position = Vector3(1.0, 1.43, 0)
+	panel.material_override = door_material
+	pivot.add_child(panel)
+	var inset := MeshInstance3D.new()
+	var inset_mesh := BoxMesh.new()
+	inset_mesh.size = Vector3(1.48, 2.28, 0.035)
+	inset.mesh = inset_mesh
+	inset.position = Vector3(1.0, 1.43, -0.10)
+	inset.material_override = _mat(Color(0.075, 0.13, 0.17), 0.42)
+	pivot.add_child(inset)
+	var handle := MeshInstance3D.new()
+	var handle_mesh := SphereMesh.new()
+	handle_mesh.radius = 0.075
+	handle_mesh.height = 0.15
+	handle.mesh = handle_mesh
+	handle.position = Vector3(1.73, 1.35, -0.13)
+	handle.material_override = _mat(Color(0.86, 0.69, 0.33), 0.18)
+	pivot.add_child(handle)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(2.0, 2.85, 0.18)
+	collision.shape = shape
+	collision.position = Vector3(1.0, 1.43, 0)
+	pivot.add_child(collision)
+
+
+func _create_home_marker(center: Vector3) -> void:
+	var marker := Node3D.new()
+	marker.name = "GreenPlayerHomeMarker"
+	marker.position = center + Vector3(2.6, 0.0, 9.55)
+	add_child(marker)
+	var green := _glow_material(Color(0.08, 1.0, 0.32))
+	var post := MeshInstance3D.new()
+	var post_mesh := CylinderMesh.new()
+	post_mesh.top_radius = 0.045
+	post_mesh.bottom_radius = 0.065
+	post_mesh.height = 2.0
+	post.mesh = post_mesh
+	post.position.y = 1.0
+	post.material_override = _mat(Color(0.10, 0.15, 0.13), 0.42)
+	marker.add_child(post)
+	var sign_board := MeshInstance3D.new()
+	var board_mesh := BoxMesh.new()
+	board_mesh.size = Vector3(1.25, 0.76, 0.12)
+	sign_board.mesh = board_mesh
+	sign_board.position = Vector3(0, 1.85, 0)
+	sign_board.material_override = green
+	marker.add_child(sign_board)
+	var home_label := Label3D.new()
+	home_label.text = "YOUR HOME"
+	home_label.font_size = 40
+	home_label.pixel_size = 0.012
+	home_label.position = Vector3(0, 1.86, -0.075)
+	home_label.modulate = Color(0.035, 0.10, 0.045)
+	marker.add_child(home_label)
+
+
+func _create_park() -> void:
+	var park := Node3D.new()
+	park.name = "NorthWestCityPark"
+	park.position = Vector3(-48.0, 0.0, -48.0)
+	add_child(park)
+	var lawn := _add_parent_box(park, "ParkLawn", Vector3(0, 0.035, 0), Vector3(14.2, 0.08, 14.2), _mat(Color(0.16, 0.32, 0.18), 0.98))
+	var path_material := _noise_material(Color(0.52, 0.49, 0.42), 0.92, 0.15, 3, 256)
+	_add_parent_box(park, "ParkMainWalk", Vector3(0, 0.095, 0), Vector3(1.55, 0.07, 13.4), path_material)
+	_add_parent_box(park, "ParkCrossWalk", Vector3(0, 0.10, -0.2), Vector3(13.4, 0.07, 1.45), path_material)
+	_add_parent_box(park, "ParkSouthEntry", Vector3(0, 0.12, 6.7), Vector3(3.0, 0.08, 1.2), path_material)
+	_add_parent_box(park, "ParkNorthEntry", Vector3(0, 0.12, -6.7), Vector3(3.0, 0.08, 1.2), path_material)
+	var curb_material := _mat(Color(0.39, 0.40, 0.38), 0.88)
+	for side in [-1.0, 1.0]:
+		_add_parent_box(park, "ParkSideCurb", Vector3(side * 7.12, 0.13, 0), Vector3(0.18, 0.24, 14.4), curb_material)
+		_add_parent_box(park, "ParkEndCurb", Vector3(0, 0.13, side * 7.12), Vector3(14.4, 0.24, 0.18), curb_material)
+
+	# A small stone fountain and a paved seating circle.
+	var fountain_base := MeshInstance3D.new()
+	var fountain_mesh := CylinderMesh.new()
+	fountain_mesh.top_radius = 1.18
+	fountain_mesh.bottom_radius = 1.34
+	fountain_mesh.height = 0.30
+	fountain_mesh.radial_segments = 48
+	fountain_base.mesh = fountain_mesh
+	fountain_base.position = Vector3(0, 0.22, -2.15)
+	fountain_base.material_override = _mat(Color(0.50, 0.55, 0.56), 0.34)
+	park.add_child(fountain_base)
+	var water := MeshInstance3D.new()
+	var water_mesh := CylinderMesh.new()
+	water_mesh.top_radius = 0.92
+	water_mesh.bottom_radius = 0.92
+	water_mesh.height = 0.06
+	water_mesh.radial_segments = 48
+	water.mesh = water_mesh
+	water.position = Vector3(0, 0.40, -2.15)
+	water.material_override = _glow_material(Color(0.035, 0.40, 0.58))
+	park.add_child(water)
+	var fountain_spire := MeshInstance3D.new()
+	var spire_mesh := CylinderMesh.new()
+	spire_mesh.top_radius = 0.10
+	spire_mesh.bottom_radius = 0.20
+	spire_mesh.height = 0.82
+	fountain_spire.mesh = spire_mesh
+	fountain_spire.position = Vector3(0, 0.91, -2.15)
+	fountain_spire.material_override = curb_material
+	park.add_child(fountain_spire)
+
+	# Ten trees of varied scale, with independent wind phase and layered crowns.
+	var tree_positions := [
+		Vector3(-5.8, 0, -5.7), Vector3(-2.7, 0, -5.9), Vector3(2.5, 0, -5.7), Vector3(5.8, 0, -5.3),
+		Vector3(-5.9, 0, -1.2), Vector3(5.9, 0, -1.0), Vector3(-5.8, 0, 3.4), Vector3(5.8, 0, 3.3),
+		Vector3(-3.8, 0, 5.8), Vector3(3.5, 0, 5.8), Vector3(-2.8, 0, 1.9), Vector3(2.8, 0, 1.9)
+	]
+	for tree_index in range(tree_positions.size()):
+		_create_park_tree(park, tree_positions[tree_index], 0.86 + float(tree_index % 4) * 0.09, tree_index)
+
+	# Benches, low planting beds and warm path lights.
+	for bench_x in [-3.2, 3.2]:
+		_add_parent_box(park, "ParkBenchSeat", Vector3(bench_x, 0.48, 1.25), Vector3(1.75, 0.16, 0.58), _mat(Color(0.30, 0.17, 0.09), 0.72))
+		_add_parent_box(park, "ParkBenchBack", Vector3(bench_x, 0.91, 1.50), Vector3(1.75, 0.72, 0.14), _mat(Color(0.25, 0.14, 0.08), 0.74))
+		for leg_x in [-0.62, 0.62]:
+			_add_parent_box(park, "ParkBenchLeg", Vector3(bench_x + leg_x, 0.24, 1.25), Vector3(0.10, 0.48, 0.12), trim_material_for_park())
+	for lamp_x in [-5.3, 5.3]:
+		var park_lamp := MeshInstance3D.new()
+		var lamp_mesh := CylinderMesh.new()
+		lamp_mesh.top_radius = 0.045
+		lamp_mesh.bottom_radius = 0.075
+		lamp_mesh.height = 2.8
+		park_lamp.mesh = lamp_mesh
+		park_lamp.position = Vector3(lamp_x, 1.4, 0.4)
+		park_lamp.material_override = curb_material
+		park.add_child(park_lamp)
+		var lamp_globe := MeshInstance3D.new()
+		var globe_mesh := SphereMesh.new()
+		globe_mesh.radius = 0.17
+		globe_mesh.height = 0.34
+		lamp_globe.mesh = globe_mesh
+		lamp_globe.position = Vector3(lamp_x, 2.85, 0.4)
+		lamp_globe.material_override = _glow_material(Color(1.0, 0.78, 0.44))
+		park.add_child(lamp_globe)
+	var park_sign := Label3D.new()
+	park_sign.text = "CITY PARK"
+	park_sign.font_size = 58
+	park_sign.pixel_size = 0.012
+	park_sign.position = Vector3(0, 1.9, 7.0)
+	park_sign.modulate = Color(0.88, 0.96, 0.88)
+	park.add_child(park_sign)
+
+
+func trim_material_for_park() -> StandardMaterial3D:
+	return _mat(Color(0.12, 0.15, 0.16), 0.48)
+
+
+func _create_park_tree(parent: Node3D, local_position: Vector3, size_scale: float, tree_index: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8831 + tree_index * 37
+	var tree := Node3D.new()
+	tree.name = "ParkTree_%02d" % tree_index
+	tree.position = local_position
+	tree.set_meta("wind_phase", rng.randf_range(0.0, TAU))
+	tree.set_meta("wind_strength", rng.randf_range(0.75, 1.25))
+	tree.add_to_group("wind_trees")
+	parent.add_child(tree)
+	wind_trees.append(tree)
+	var trunk := MeshInstance3D.new()
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.15 * size_scale
+	trunk_mesh.bottom_radius = 0.24 * size_scale
+	trunk_mesh.height = 2.8 * size_scale
+	trunk_mesh.radial_segments = 12
+	trunk.mesh = trunk_mesh
+	trunk.position.y = 1.4 * size_scale
+	trunk.material_override = bark_material
+	tree.add_child(trunk)
+	for branch_side in [-1.0, 1.0]:
+		var branch := MeshInstance3D.new()
+		var branch_mesh := CylinderMesh.new()
+		branch_mesh.top_radius = 0.045 * size_scale
+		branch_mesh.bottom_radius = 0.10 * size_scale
+		branch_mesh.height = 1.15 * size_scale
+		branch.mesh = branch_mesh
+		branch.position = Vector3(branch_side * 0.36 * size_scale, 2.0 * size_scale, 0)
+		branch.rotation.z = -branch_side * 0.72
+		branch.material_override = bark_material
+		tree.add_child(branch)
+	var leaf_tints := [Color(0.13, 0.34, 0.17), Color(0.17, 0.40, 0.21), Color(0.20, 0.39, 0.18), Color(0.12, 0.29, 0.16)]
+	for cluster_index in range(5):
+		var crown := MeshInstance3D.new()
+		var crown_mesh := SphereMesh.new()
+		crown_mesh.radius = rng.randf_range(0.72, 1.0) * size_scale
+		crown_mesh.height = rng.randf_range(1.35, 1.75) * size_scale
+		crown_mesh.radial_segments = 14
+		crown_mesh.rings = 9
+		crown.mesh = crown_mesh
+		crown.position = Vector3(rng.randf_range(-0.65, 0.65) * size_scale, rng.randf_range(2.75, 3.75) * size_scale, rng.randf_range(-0.6, 0.6) * size_scale)
+		crown.material_override = _leaf_material(leaf_tints[rng.randi_range(0, leaf_tints.size() - 1)], rng.randf_range(0.0, TAU), rng.randf_range(0.05, 0.10))
+		tree.add_child(crown)
+
+
+func _create_parking_lot() -> void:
+	var parking := Node3D.new()
+	parking.name = "SouthEastCarPark"
+	parking.position = Vector3(48.0, 0.0, 48.0)
+	add_child(parking)
+	var asphalt := _mat(Color(0.105, 0.12, 0.135), 0.94)
+	var markings := _mat(Color(0.94, 0.91, 0.77), 0.72)
+	var curb := _mat(Color(0.48, 0.49, 0.47), 0.86)
+	_add_parent_box(parking, "ParkingAsphalt", Vector3(0, 0.04, 0), Vector3(14.3, 0.08, 14.3), asphalt)
+	for side in [-1.0, 1.0]:
+		_add_parent_box(parking, "ParkingSideCurb", Vector3(side * 7.05, 0.13, 0), Vector3(0.20, 0.24, 14.2), curb)
+		_add_parent_box(parking, "ParkingEndCurb", Vector3(0, 0.13, side * 7.05), Vector3(14.2, 0.24, 0.20), curb)
+	for row_sign in [-1.0, 1.0]:
+		for edge_index in range(4):
+			var edge_x := -6.0 + float(edge_index) * 4.0
+			_add_parent_box(parking, "ParkingBayLine", Vector3(edge_x, 0.10, row_sign * 4.25), Vector3(0.07, 0.025, 4.35), markings)
+		_add_parent_box(parking, "ParkingBayBackLine", Vector3(0, 0.10, row_sign * 6.4), Vector3(12.0, 0.025, 0.07), markings)
+	_add_parent_box(parking, "ParkingDriveAisle", Vector3(0, 0.085, 0), Vector3(12.2, 0.045, 2.6), _mat(Color(0.13, 0.145, 0.16), 0.92))
+	for car_index in range(4):
+		var x_pos := -4.0 + float(car_index % 2) * 8.0
+		var z_pos := -4.45 if car_index < 2 else 4.45
+		var color := [Color(0.62, 0.10, 0.075), Color(0.08, 0.30, 0.56), Color(0.68, 0.66, 0.58), Color(0.12, 0.15, 0.18)][car_index]
+		_create_parked_car(parking, Vector3(x_pos, 0, z_pos), color, PI if z_pos < 0 else 0.0, car_index)
+	var parking_lamp := MeshInstance3D.new()
+	var pole := CylinderMesh.new()
+	pole.top_radius = 0.055
+	pole.bottom_radius = 0.10
+	pole.height = 4.4
+	parking_lamp.mesh = pole
+	parking_lamp.position = Vector3(5.7, 2.2, 5.6)
+	parking_lamp.material_override = trim_material_for_park()
+	parking.add_child(parking_lamp)
+	var lamp_head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.22
+	head_mesh.height = 0.42
+	lamp_head.mesh = head_mesh
+	lamp_head.position = Vector3(5.7, 4.45, 5.6)
+	lamp_head.material_override = _glow_material(Color(1.0, 0.78, 0.46))
+	parking.add_child(lamp_head)
+	var sign := Label3D.new()
+	sign.text = "PARKING"
+	sign.font_size = 52
+	sign.pixel_size = 0.013
+	sign.position = Vector3(0, 1.45, 7.15)
+	sign.modulate = Color(0.9, 0.95, 1.0)
+	parking.add_child(sign)
+
+
+func _create_parked_car(parent: Node3D, local_position: Vector3, paint_color: Color, yaw: float, car_index: int) -> void:
+	var car := StaticBody3D.new()
+	car.name = "ParkedCar_%02d" % car_index
+	car.position = local_position
+	car.rotation.y = yaw
+	parent.add_child(car)
+	var paint := _mat(paint_color, 0.20)
+	paint.metallic = 0.72
+	var glass := _mat(Color(0.018, 0.07, 0.10), 0.12)
+	glass.metallic = 0.2
+	var rubber := _mat(Color(0.018, 0.02, 0.023), 0.96)
+	var chrome := _mat(Color(0.58, 0.62, 0.65), 0.22)
+	chrome.metallic = 0.8
+	_add_car_box(car, "ParkedCarBody", Vector3(2.0, 0.64, 3.65), Vector3(0, 0.93, 0), paint)
+	_add_car_box(car, "ParkedCarCabin", Vector3(1.58, 0.72, 1.78), Vector3(0, 1.48, 0.02), glass)
+	_add_car_box(car, "ParkedCarRoof", Vector3(1.45, 0.13, 1.58), Vector3(0, 1.88, 0.02), paint)
+	_add_car_box(car, "ParkedCarFrontGlass", Vector3(1.38, 0.45, 0.08), Vector3(0, 1.52, -0.88), glass)
+	_add_car_box(car, "ParkedCarRearGlass", Vector3(1.34, 0.42, 0.08), Vector3(0, 1.52, 0.98), glass)
+	_add_car_box(car, "ParkedCarFrontBumper", Vector3(2.0, 0.18, 0.14), Vector3(0, 0.64, -1.88), chrome)
+	for side in [-1.0, 1.0]:
+		for axle in [-1.0, 1.0]:
+			var wheel := MeshInstance3D.new()
+			var wheel_mesh := CylinderMesh.new()
+			wheel_mesh.top_radius = 0.36
+			wheel_mesh.bottom_radius = 0.36
+			wheel_mesh.height = 0.20
+			wheel.mesh = wheel_mesh
+			wheel.position = Vector3(side, 0.47, axle * 1.18)
+			wheel.rotation.z = PI * 0.5
+			wheel.material_override = rubber
+			car.add_child(wheel)
+			var rim := MeshInstance3D.new()
+			var rim_mesh := CylinderMesh.new()
+			rim_mesh.top_radius = 0.16
+			rim_mesh.bottom_radius = 0.16
+			rim_mesh.height = 0.22
+			rim.mesh = rim_mesh
+			rim.position = wheel.position
+			rim.rotation.z = PI * 0.5
+			rim.material_override = chrome
+			car.add_child(rim)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(2.05, 1.55, 3.8)
+	collision.shape = shape
+	collision.position.y = 1.0
+	car.add_child(collision)
+
+
