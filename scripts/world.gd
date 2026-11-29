@@ -37,39 +37,65 @@ var skin_name_input: LineEdit
 var skin_details_label: Label
 
 func _ready() -> void:
+	# Show the startup UI before doing any world generation. On mobile, a long
+	# uninterrupted _ready() can leave only the clear colour visible while
+	# autoload audio continues playing.
 	_create_startup_screen()
+	_set_loading_progress(2, "STARTING STICKMAN")
 	await get_tree().process_frame
-	_set_loading_progress(8, "PREPARING CITY ENGINE")
+	await get_tree().process_frame
+	_set_loading_progress(5, "PREPARING CITY ENGINE")
 	_create_environment()
 	await get_tree().process_frame
 	_create_surface_materials()
+	await get_tree().process_frame
 	_create_cloud_layers()
+	await get_tree().process_frame
 	_create_ground()
+	await get_tree().process_frame
 	_create_roads()
+	await get_tree().process_frame
 	_create_pedestrian_overpasses()
+	await get_tree().process_frame
 	_create_rolling_hills()
-	_set_loading_progress(35, "LOADING TERRAIN AND ROADS")
+	_set_loading_progress(25, "LOADING TERRAIN AND ROADS")
 	await get_tree().process_frame
 	_create_walkable_staircases()
+	await get_tree().process_frame
 	_create_city_decor()
+	await get_tree().process_frame
 	_create_flying_birds()
+	await get_tree().process_frame
 	_create_town()
+	_set_loading_progress(40, "BUILDING THE CITY")
+	await get_tree().process_frame
 	_create_park()
+	_set_loading_progress(52, "PLANTING THE CITY PARK")
+	await get_tree().process_frame
 	_create_parking_lot()
+	await get_tree().process_frame
 	_create_giant_forest()
-	_set_loading_progress(62, "GENERATING THE CITY, PARK AND PARKING")
+	_set_loading_progress(65, "GENERATING THE GREAT FOREST")
 	await get_tree().process_frame
 	_create_landmarks()
+	await get_tree().process_frame
 	_create_courthouse()
+	await get_tree().process_frame
 	_create_city_services()
+	await get_tree().process_frame
 	_create_supermarket()
+	await get_tree().process_frame
 	_create_residents()
+	await get_tree().process_frame
 	_create_police_officer()
+	await get_tree().process_frame
 	_create_sample_interior()
+	_set_loading_progress(82, "ADDING PEOPLE AND BUILDINGS")
+	await get_tree().process_frame
 	_create_traffic_system()
-	_set_loading_progress(82, "ADDING TRAFFIC AND PEOPLE")
 	await get_tree().process_frame
 	_create_player()
+	await get_tree().process_frame
 	_create_world_hud()
 	_set_loading_progress(100, "WORLD READY")
 	await get_tree().create_timer(0.45).timeout
