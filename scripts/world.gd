@@ -1,6 +1,7 @@
 extends Node3D
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player.tscn")
+const PLAYER_HOME_CENTER := Vector3(-40.0, 0.0, 40.0)
 const INTERACTABLE_SCRIPT = preload("res://scripts/interactable.gd")
 var day_clock := 0.22
 var sun: DirectionalLight3D
@@ -920,7 +921,7 @@ func _start_new_game() -> void:
 	# inventory, missions or progression.
 	var player := get_tree().get_first_node_in_group("player") as CharacterBody3D
 	if player:
-		player.global_position = Vector3(500.0, 0.14, 500.0)
+		player.global_position = PLAYER_HOME_CENTER + Vector3(0.0, 0.14, 0.0)
 		player.global_rotation = Vector3.ZERO
 		player.velocity = Vector3.ZERO
 		SaveSystem.save_game()
@@ -1188,8 +1189,9 @@ func _create_town() -> void:
 		for z in range(-6, 7):
 			var reserved_park_plot := (x == -3 or x == -2) and (z == -3 or z == -2)
 			var reserved_parking_plot := (x == 2 or x == 3) and (z == 2 or z == 3)
+			var reserved_home_plot := (x == -3 or x == -2) and (z == 2 or z == 3)
 			var reserved_forest_plot := x >= 3 and x <= 6 and z <= -3 and z >= -6
-			if abs(x) <= 1 or abs(z) <= 1 or reserved_park_plot or reserved_parking_plot or reserved_forest_plot:
+			if abs(x) <= 1 or abs(z) <= 1 or reserved_park_plot or reserved_parking_plot or reserved_home_plot or reserved_forest_plot:
 				continue
 			var width := rng.randf_range(6.0, 9.0)
 			var depth := rng.randf_range(6.0, 9.0)
@@ -1656,7 +1658,7 @@ func _create_player() -> void:
 	var player := PLAYER_SCENE.instantiate()
 	# New games begin inside the two-storey player home. Existing saves still
 	# restore the saved position through SaveSystem in the player script.
-	player.position = Vector3(500.0, 0.14, 500.0)
+	player.position = PLAYER_HOME_CENTER + Vector3(0.0, 0.14, 0.0)
 	add_child(player)
 
 func _create_world_hud() -> void:
@@ -1680,7 +1682,7 @@ func _mat(color: Color, roughness: float) -> StandardMaterial3D:
 	return material
 
 func _create_sample_interior() -> void:
-	var room_center := Vector3(500.0, 0.0, 500.0)
+	var room_center := PLAYER_HOME_CENTER
 	var exterior_stone := _noise_material(Color(0.42, 0.43, 0.43), 0.84, 0.10, 4, 512)
 	var interior_wall := _mat(Color(0.78, 0.75, 0.67), 0.9)
 	var floor_material := _noise_material(Color(0.38, 0.31, 0.24), 0.72, 0.16, 4, 512)
