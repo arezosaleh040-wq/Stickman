@@ -26,3 +26,11 @@
 3. Create the plaza / park / parking district using `Unreal/CITY_LAYOUT.md`; add sky and wind controllers and author the required materials/assets.
 4. Build and test separate pedestrian NavMesh and vehicle lane graph; run crossing, parking, turning-radius, and stuck-recovery tests.
 5. Verify visual quality, frame pacing, memory, heat, and stability on the target Android device at each scalability tier.
+
+## Latest 3D blockout update
+
+- Added `AStickmanCityBlockout` C++ actor under `Unreal/Source/StickmanUE`.
+- Replaced the former square center with a circular traffic roundabout: asphalt ring, four approach roads, circular dashed lane markers, raised low central island, and four pedestrian crossings.
+- The district still uses Unreal built-in primitive meshes for greyboxing. It has not yet been compiled, placed in a saved map, rendered, or device-tested.
+- No final vehicle models, human rigs/animations, production foliage, authored volumetric cloud material, or finished PBR environment assets have been added. Do not interpret the visual brief as proof those assets exist.
+- See `Unreal/CITY_BLOCKOUT_SETUP.md` for editor placement steps and `Unreal/GRAPHICS.md` for the premium art requirements.
