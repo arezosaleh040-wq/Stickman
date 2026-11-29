@@ -51,6 +51,27 @@ jobs:
             "ndk;23.2.8568313" \
             "cmake;3.10.2.4988404"
 
+      - name: Restore stable debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: stickman-android-debug-keystore-v1
+
+      - name: Create debug signing key if needed
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.android" "$HOME/.config/godot"
+          if [[ ! -s "$HOME/.android/debug.keystore" ]]; then
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US" \
+              -keyalg RSA -keysize 2048 -validity 10000
+          fi
+
       - name: Set up Godot and matching export templates
         uses: chickensoft-games/setup-godot@v2
         with:
@@ -62,14 +83,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$HOME/.config/godot" "$HOME/.android"
-          keytool -genkeypair -v \
-            -keystore "$HOME/.android/debug.keystore" \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -dname "CN=Android Debug,O=Android,C=US" \
-            -keyalg RSA -keysize 2048 -validity 10000
           cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
 
@@ -87,11 +100,30 @@ jobs:
       - name: Validate project scene
         run: godot --headless --path . --quit-after 5
 
-      - name: Export Android debug APK
+      - name: Export Android APK
         run: |
           set -euo pipefail
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/STICKMAN-SHADOW-WORLD-debug.apk
+          godot --headless --path . --export-debug "Android" build/STICKMAN-unsigned.apk
+
+      - name: Align and sign APK for Android installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          "$BUILD_TOOLS/zipalign" -f -p 4 build/STICKMAN-unsigned.apk build/STICKMAN-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$HOME/.android/debug.keystore" \
+            --ks-key-alias androiddebugkey \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out build/STICKMAN-SHADOW-WORLD-debug.apk \
+            build/STICKMAN-aligned.apk
+          "$BUILD_TOOLS/zipalign" -c -v 4 build/STICKMAN-SHADOW-WORLD-debug.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs build/STICKMAN-SHADOW-WORLD-debug.apk
 
       - name: Verify APK exists
         run: |
