@@ -2692,7 +2692,7 @@ func _create_giant_forest() -> void:
 		var tree_pos := Vector3(px, 2.3 * scale, pz)
 		var tree_basis := Basis().scaled(Vector3(scale, scale, scale))
 		tree_transforms.append(Transform3D(tree_basis, tree_pos))
-		var crown_count := 1 + (i % 3 == 0 ? 1 : 0)
+		var crown_count := 2 if i % 3 == 0 else 1
 		for crown_i in range(crown_count):
 			var offset := Vector3(rng.randf_range(-0.55, 0.55), rng.randf_range(3.1, 4.0), rng.randf_range(-0.55, 0.55)) * scale
 			var crown_basis := Basis().scaled(Vector3(scale * rng.randf_range(0.8, 1.15), scale * rng.randf_range(0.85, 1.25), scale * rng.randf_range(0.8, 1.15)))
