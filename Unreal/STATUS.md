@@ -1,22 +1,24 @@
 # Unreal prototype status
 
-## Added
+## Added source and technical briefs
 - Initial Unreal project descriptor and C++ runtime module.
 - Third-person character base with follow camera, movement, look, and jump.
 - Prototype Game Mode.
 - HDR-enabled Mobile Deferred rendering configuration and Android scalability overrides.
 - Blueprint-callable graphics preset helper (Low / Medium / High / Epic).
-- C++ global wind controller that animates shared foliage wind parameters over time.
-- Environment art direction covering clean city layout, realistic trees, foliage LODs, and wind-driven leaf movement.
+- Global foliage wind controller for material parameters.
+- Sky controller source with sun, sky atmosphere, sky light, height fog, volumetric cloud component, and optional day/night cycle.
+- World asset brief for detailed homes/buildings, pedestrians, vehicles, streets, sky, clouds, sun, and vegetation.
 
 ## Editor assets still required
-- No Unreal Editor-generated map, tree meshes, foliage instances, Material Parameter Collection, wind-enabled foliage materials, production character mesh, animation set, vehicle, city assets, UI, save system, or Android APK exists yet.
-- To see moving leaves, create a Material Parameter Collection with `WindStrength` and `WindDirection`, assign it to `AStickmanWindController`, and connect those parameters to World Position Offset in foliage materials using vertex masks.
-- The source scaffold and graphics settings have not been compiled or visually tested in Unreal Editor.
+- No Unreal Editor-generated map, building meshes, interiors, pedestrian skeletal meshes/rigs/animations, vehicle models, foliage meshes, cloud material, wind Material Parameter Collection, production materials, UI, or Android APK exists yet.
+- Visible volumetric clouds require a compatible cloud material assigned to the sky controller in Unreal Editor.
+- Moving leaves require a Material Parameter Collection with `WindStrength` and `WindDirection`, foliage materials using World Position Offset and vertex masks, and a wind controller placed in the level.
+- The sky controller, source scaffold, and graphics settings have not been compiled or visually tested in Unreal Editor.
 
 ## Required validation
 1. Open `Unreal/StickmanUE.uproject` in a compatible Unreal Engine 5 installation.
 2. Generate project files and compile the C++ module.
-3. Create a test map with real tree meshes, foliage materials, and a wind controller actor.
-4. Verify foliage movement and Mobile Deferred rendering on the target Android device.
-5. Measure frame pacing, memory, heat, and stability before expanding the scene.
+3. Create a level, add the sky and wind controllers, and author the required materials/assets.
+4. Build a representative street block with buildings, pedestrians, vehicles, and vegetation.
+5. Verify visual quality, frame pacing, memory, heat, and stability on the target Android device.
