@@ -399,7 +399,7 @@ func _show_main_menu() -> void:
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_font_size_override("font_size",20)
 	buttons.add_child(heading)
-	_add_menu_button(buttons,"▶   PLAY",_start_game)
+	_add_menu_button(buttons,"▶   PLAY FROM HOME",_start_new_game)
 	var continue_button := _add_menu_button(buttons,"↻   CONTINUE",_start_game)
 	continue_button.disabled = not SaveSystem.has_save()
 	_add_menu_button(buttons,"⚙   SETTINGS",_show_menu_settings)
@@ -887,6 +887,17 @@ func _start_game() -> void:
 	menu_root.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+
+func _start_new_game() -> void:
+	# Start from the personal home without deleting the player's saved economy,
+	# inventory, missions or progression.
+	var player := get_tree().get_first_node_in_group("player") as CharacterBody3D
+	if player:
+		player.global_position = Vector3(500.0, 0.14, 500.0)
+		player.global_rotation = Vector3.ZERO
+		player.velocity = Vector3.ZERO
+		SaveSystem.save_game()
+	_start_game()
 
 func _create_traffic_system() -> void:
 	_create_city_streets()
