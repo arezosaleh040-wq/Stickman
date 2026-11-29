@@ -62,3 +62,9 @@ Build a believable, cinematic open-world city. First complete one dense, polishe
 
 ## Important status
 The repository contains the UE5 migration scaffold and design specifications. Models, materials, animations, the finished city map, and an Android package still need to be authored and tested in Unreal Editor.
+
+## Ultimate cinematic visual pass
+
+See `Unreal/ULTIMATE_VISUAL_PASS.md` for the full premium production checklist. The quality bar now explicitly requires realistic authored vehicle meshes and clear-coat reflections, rigged human characters with natural locomotion, varied park-only foliage, a complete UE5 sky and volumetric cloud material, detailed modular building facades, and a clean roundabout with safe vehicle sightlines. Remove all placeholder-looking and nonfunctional clutter from the final presentation.
+
+The Epic scalability tier has been raised as a starting target for view distance, shadow resolution/distance, and texture anisotropy. These are not measured performance results and must be profiled on the target Android device before release.
