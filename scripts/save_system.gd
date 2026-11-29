@@ -34,7 +34,11 @@ func load_game() -> bool:
 	GameState.from_dictionary(config.get_value("game", "state", {}))
 	var player := get_tree().get_first_node_in_group("player")
 	if player and config.has_section_key("player", "position"):
-		player.global_position = config.get_value("player", "position")
+		var saved_position: Vector3 = config.get_value("player", "position")
+		# Move older saves out of the isolated off-map home area.
+		if absf(saved_position.x) > 200.0 or absf(saved_position.z) > 200.0:
+			saved_position = Vector3(-40.0, 0.14, 40.0)
+		player.global_position = saved_position
 		if config.has_section_key("player", "rotation"):
 			player.global_rotation = config.get_value("player", "rotation")
 		player.velocity = Vector3.ZERO
