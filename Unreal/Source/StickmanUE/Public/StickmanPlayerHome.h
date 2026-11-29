@@ -47,6 +47,9 @@ private:
     USceneComponent* DoorPivot = nullptr;
 
     UPROPERTY()
+    USceneComponent* MarkerPivot = nullptr;
+
+    UPROPERTY()
     UStaticMeshComponent* HomeMarker = nullptr;
 
     bool bDoorOpen = false;
@@ -57,7 +60,7 @@ private:
     UStaticMeshComponent* AddPart(UStaticMesh* Mesh, const FVector& Location,
         const FVector& Scale, const FLinearColor& Color,
         const FRotator& Rotation = FRotator::ZeroRotator,
-        USceneComponent* Parent = nullptr);
+        USceneComponent* Parent = nullptr, bool bBlockCollision = false);
     void AddWall(const FVector& Location, const FVector& Scale, const FLinearColor& Color);
     void BuildExterior();
     void BuildGroundFloor();
