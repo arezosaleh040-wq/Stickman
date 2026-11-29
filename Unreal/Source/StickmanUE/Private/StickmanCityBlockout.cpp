@@ -86,36 +86,52 @@ void AStickmanCityBlockout::AddLamp(const FVector& P)
 
 void AStickmanCityBlockout::BuildRoadsAndPlaza()
 {
-    // Asphalt ring roads surround a broad, unobstructed central plaza.
-    AddPrimitive(CubeMesh, FVector(0,0,-35), FVector(33,33,0.7f), FLinearColor(0.30f,0.32f,0.35f));
-    AddPrimitive(CubeMesh, FVector(0,0,5), FVector(15,15,0.15f), FLinearColor(0.68f,0.67f,0.62f));
-    AddPrimitive(CubeMesh, FVector(0,1900,-28), FVector(34,5.5f,0.65f), FLinearColor(0.12f,0.13f,0.15f));
-    AddPrimitive(CubeMesh, FVector(0,-1900,-28), FVector(34,5.5f,0.65f), FLinearColor(0.12f,0.13f,0.15f));
-    AddPrimitive(CubeMesh, FVector(1900,0,-28), FVector(5.5f,34,0.65f), FLinearColor(0.12f,0.13f,0.15f));
-    AddPrimitive(CubeMesh, FVector(-1900,0,-28), FVector(5.5f,34,0.65f), FLinearColor(0.12f,0.13f,0.15f));
+    // Central vehicle roundabout: continuous circular asphalt ring with four
+    // straight approach arms. The central island is deliberately low and clear.
+    AddPrimitive(CubeMesh, FVector(0,0,-42), FVector(42,42,0.65f), FLinearColor(0.105f,0.115f,0.13f));
 
-    // Four clean pedestrian crossings; no trees or props in the plaza.
+    // Ring segments form a smooth-looking 360-degree traffic circle.
+    constexpr int32 Segments = 48;
+    constexpr float RingRadius = 1260.0f;
+    for (int32 I=0; I<Segments; ++I)
+    {
+        const float A = I * (360.0f / Segments);
+        const float Rad = FMath::DegreesToRadians(A);
+        const FVector P(FMath::Cos(Rad)*RingRadius, FMath::Sin(Rad)*RingRadius, -2);
+        AddPrimitive(CubeMesh, P, FVector(2.0f,3.45f,0.10f),
+                     FLinearColor(0.105f,0.115f,0.13f), FRotator(0,A+90,0));
+    }
+
+    // Four approach roads meet the ring tangentially; no street furniture in lanes.
+    AddPrimitive(CubeMesh, FVector(0,2050,-18), FVector(7.0f,12.0f,0.38f), FLinearColor(0.105f,0.115f,0.13f));
+    AddPrimitive(CubeMesh, FVector(0,-2050,-18), FVector(7.0f,12.0f,0.38f), FLinearColor(0.105f,0.115f,0.13f));
+    AddPrimitive(CubeMesh, FVector(2050,0,-18), FVector(12.0f,7.0f,0.38f), FLinearColor(0.105f,0.115f,0.13f));
+    AddPrimitive(CubeMesh, FVector(-2050,0,-18), FVector(12.0f,7.0f,0.38f), FLinearColor(0.105f,0.115f,0.13f));
+
+    // Raised central island with restrained stone edging and a low centerpiece.
+    AddPrimitive(CylinderMesh, FVector(0,0,18), FVector(13.0f,13.0f,0.34f), FLinearColor(0.48f,0.49f,0.47f));
+    AddPrimitive(CylinderMesh, FVector(0,0,34), FVector(11.9f,11.9f,0.16f), FLinearColor(0.19f,0.31f,0.20f));
+    AddPrimitive(CylinderMesh, FVector(0,0,48), FVector(2.1f,2.1f,0.24f), FLinearColor(0.43f,0.45f,0.47f));
+    AddPrimitive(SphereMesh, FVector(0,0,88), FVector(0.75f,0.75f,0.75f), FLinearColor(0.68f,0.70f,0.72f));
+
+    // Broken white lane markers follow the circular flow, not the island.
+    for (int32 I=0; I<48; I+=2)
+    {
+        const float A = I * (360.0f / 48.0f);
+        const float Rad = FMath::DegreesToRadians(A);
+        const FVector P(FMath::Cos(Rad)*1480.0f, FMath::Sin(Rad)*1480.0f, 10);
+        AddPrimitive(CubeMesh, P, FVector(0.85f,0.055f,0.025f), FLinearColor(0.86f,0.87f,0.84f),
+                     FRotator(0,A+90,0));
+    }
+
+    // Clear zebra crossings are placed on the four approaches outside the ring.
     for (int32 I=0; I<7; ++I)
     {
         const float Offset = (I-3)*95.0f;
-        AddPrimitive(CubeMesh, FVector(Offset,1500,8), FVector(0.28f,1.5f,0.035f), FLinearColor::White);
-        AddPrimitive(CubeMesh, FVector(Offset,-1500,8), FVector(0.28f,1.5f,0.035f), FLinearColor::White);
-    }
-    for (int32 I=0; I<7; ++I)
-    {
-        const float Offset = (I-3)*95.0f;
-        AddPrimitive(CubeMesh, FVector(1500,Offset,8), FVector(1.5f,0.28f,0.035f), FLinearColor::White);
-        AddPrimitive(CubeMesh, FVector(-1500,Offset,8), FVector(1.5f,0.28f,0.035f), FLinearColor::White);
-    }
-
-    // Low-profile reflective-style fountain centerpiece.
-    AddPrimitive(CylinderMesh, FVector(0,0,28), FVector(3.2f,3.2f,0.22f), FLinearColor(0.16f,0.34f,0.42f));
-    AddPrimitive(CylinderMesh, FVector(0,0,58), FVector(2.5f,2.5f,0.10f), FLinearColor(0.20f,0.58f,0.72f));
-    for (int32 I=0; I<8; ++I)
-    {
-        const float A = I * 45.0f;
-        const FVector P(FMath::Cos(FMath::DegreesToRadians(A))*1050, FMath::Sin(FMath::DegreesToRadians(A))*1050, 18);
-        AddLamp(P);
+        AddPrimitive(CubeMesh, FVector(Offset,1900,8), FVector(0.28f,1.5f,0.035f), FLinearColor::White);
+        AddPrimitive(CubeMesh, FVector(Offset,-1900,8), FVector(0.28f,1.5f,0.035f), FLinearColor::White);
+        AddPrimitive(CubeMesh, FVector(1900,Offset,8), FVector(1.5f,0.28f,0.035f), FLinearColor::White);
+        AddPrimitive(CubeMesh, FVector(-1900,Offset,8), FVector(1.5f,0.28f,0.035f), FLinearColor::White);
     }
 }
 
