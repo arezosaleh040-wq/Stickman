@@ -98,7 +98,14 @@ jobs:
         run: godot --headless --editor --path . --quit
 
       - name: Validate project scene
-        run: godot --headless --path . --quit-after 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path . --quit-after 5 2>&1 | tee /tmp/godot-validation.log
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" /tmp/godot-validation.log; then
+            echo "Godot reported a script error; refusing to package a broken APK."
+            exit 1
+          fi
 
       - name: Export Android APK
         run: |
