@@ -1,15 +1,15 @@
-# Environment art and foliage wind setup
+# Environment art and foliage setup
 
-## Art direction
-Build a clean, believable city district rather than filling the scene with random props. Remove placeholder geometry, floating objects, duplicate street furniture, broken road markings, harsh black strips, oversized props, and decorative clutter that blocks sidewalks or sightlines. Keep road edges, curbs, sidewalks, crossings, street lights, signs, and building entrances aligned to a consistent real-world scale.
+## District layout authority
+Follow `Unreal/CITY_LAYOUT.md` for exact placement. The plaza interior, street medians, junction corners, sidewalks, and parking stalls are intentionally tree-free. The dense tree planting belongs inside the dedicated north-west park only, with small controlled landscape beds at its perimeter.
 
-## Trees and foliage
-- Use several distinct tree species and silhouettes; avoid repeating one identical tree everywhere.
+## Park foliage
+- Build several distinct tree species and silhouettes; avoid repeating one identical tree everywhere.
 - Create a layered canopy: trunk, major branches, mid-size branches, and leaf clusters.
 - Use high-quality PBR bark and leaf materials with translucency/subsurface only where supported.
 - Create LODs for trees and bushes. Use dense close foliage and progressively simpler distant silhouettes.
-- Place trees in planned rows, parks, medians, and courtyards; preserve visibility at intersections and crossings.
-- Add ground cover and varied grass clumps without covering sidewalks or road markings.
+- Place trees in planned groves and perimeter bands inside the park; preserve visibility at the main entrance, paths, fountain court, play area, and service access.
+- Add shrubs, flower beds, ground cover, and varied grass only inside bounded park planting beds. Keep all pedestrian paths clear.
 
 ## Wind animation
 The C++ actor `AStickmanWindController` drives a Material Parameter Collection:
@@ -21,12 +21,13 @@ Create a Material Parameter Collection asset in Unreal Editor with those exact p
 The C++ driver is only the wind signal source. Visible movement requires the collection asset, foliage materials, vertex masks, tree meshes, and a level actor to be created in Unreal Editor.
 
 ## High-fidelity scene checklist
-- Physically plausible scale and consistent street layout.
-- Clean road geometry and markings; no random black planes or intersecting meshes.
+- Follow the plaza / park / parking positions in `CITY_LAYOUT.md`.
+- Clean plaza paving and roads after removing misplaced trees; no empty pits, black patches, or broken ground.
+- Park paths, accessible crossings, planting beds, fountain edges, and service gaps remain readable and unobstructed.
+- Parking bays, entry/exit lanes, pedestrian spine, and vehicle swept paths remain tree- and prop-free.
 - Natural sky and sun, controlled exposure, atmospheric depth.
 - Detailed building facades, windows, doors, balconies, and varied materials.
-- Realistic curb/sidewalk transitions and clean pedestrian routes.
-- Trees with wind-driven leaves, subtle grass movement, and distant foliage LODs.
+- Trees with wind-driven leaves, subtle grass movement, and distant foliage LODs inside the park.
 - Contact between vehicles/characters and the ground; no floating props.
 - Cinematic but restrained post-process; preserve readable materials and natural colors.
 
