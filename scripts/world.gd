@@ -2709,7 +2709,7 @@ func _create_giant_forest() -> void:
 		var px := rng.randf_range(-26.0, 26.0)
 		var pz := rng.randf_range(-26.0, 26.0)
 		# Keep the entrance, trails, pond and central clearing navigable.
-		var on_path := abs(px) < 1.9 or (abs(pz + 12.0) < 1.9 and px < 5.0) or (abs(pz - 12.0) < 1.9 and px > -5.0) or (abs(px + 12.0) < 1.8 and abs(pz + 12.0) < 17.0) or (abs(px - 10.0) < 1.7 and abs(pz - 12.0) < 18.0)
+		var on_path: bool = absf(px) < 1.9 or (absf(pz + 12.0) < 1.9 and px < 5.0) or (absf(pz - 12.0) < 1.9 and px > -5.0) or (absf(px + 12.0) < 1.8 and absf(pz + 12.0) < 17.0) or (absf(px - 10.0) < 1.7 and absf(pz - 12.0) < 18.0)
 		var near_pond := Vector2(px - 15.0, pz + 15.0).length() < 7.5
 		var in_clearing := Vector2(px + 10.0, pz - 11.0).length() < 8.2
 		if on_path or near_pond or in_clearing:
