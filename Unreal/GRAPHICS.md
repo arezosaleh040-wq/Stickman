@@ -40,3 +40,17 @@ Android Desktop Renderer with Vulkan SM5 and Lumen may be evaluated as a separat
 
 ## Current implementation status
 The repository contains rendering configuration, a C++ scalability helper, and visual/layout briefs. There is not yet a playable Unreal scene, finished character, city, vehicle, production materials, lighting pass, animation set, or Android package. These documents define the target; they do not claim those assets have been created or rendered.
+
+## Premium visual cleanup and roundabout pass
+
+- The central square is replaced by a true 360-degree traffic roundabout: a continuous asphalt ring, four controlled approach arms, broken circular lane markings, a raised low-profile central island, and zebra crossings outside the ring.
+- Keep the center island low and uncluttered. No tall trees, oversized sculptures, floating props, decorative objects inside lane envelopes, or props that obstruct sightlines.
+- Remove placeholder-looking clutter, duplicate street furniture, random roadside trees, mismatched scale props, and any object that floats, intersects, clips, or blocks vehicle/pedestrian paths.
+- Trees belong in the dedicated park only. Use varied real tree meshes with believable trunks, branching silhouettes, leaf translucency, wind response, per-instance variation, collision on trunks only, and distance LODs. Do not use primitive sphere canopies in the final art pass.
+- Vehicles must be real vehicle meshes with coherent proportions, wheel/tire geometry, glass, lamps, interior detail, physically based paint and clear coat. Use reflection captures or renderer-supported reflections, never fake bright white strips as reflections. No primitive-box cars in the presentation build.
+- Pedestrians must use rigged human meshes, correct skeletons, natural locomotion blend spaces, foot placement, facial/clothing materials and animation LOD. No capsule/primitive people in the presentation build.
+- Sky must be built as a coherent UE5 lighting setup: Sky Atmosphere, physically sized Directional Light, Sky Light, Height Fog, and a properly authored Volumetric Cloud material. Tune exposure and cloud lighting together; avoid flat cards, overblown sun discs, neon saturation and excessive bloom.
+- Building façades need real modular mesh detail, glass, trims, balconies, recesses and varied rooflines. Do not present grey primitive blocks as final architecture.
+- Keep all final art assets aligned to world scale and ground plane. Run collision, navigation, traffic swept-path and camera-framing checks after each dressing pass.
+
+**Important:** the current C++ blockout provides the roundabout and district massing only. These quality requirements are the production target, not a claim that final vehicle, human, foliage or sky assets are already present.
