@@ -103,9 +103,9 @@ void AStickmanCityBlockout::BuildRoadsAndPlaza()
     }
 
     // Four approach roads meet the ring tangentially; no street furniture in lanes.
-    AddPrimitive(CubeMesh, FVector(0,2050,-18), FVector(7.0f,12.0f,0.38f), FLinearColor(0.105f,0.115f,0.13f));
+    AddPrimitive(CubeMesh, FVector(0,2050,-18), FVector(3.5f,12.0f,0.38f), FLinearColor(0.105f,0.115f,0.13f));
     AddPrimitive(CubeMesh, FVector(0,-2050,-18), FVector(7.0f,12.0f,0.38f), FLinearColor(0.105f,0.115f,0.13f));
-    AddPrimitive(CubeMesh, FVector(2050,0,-18), FVector(12.0f,7.0f,0.38f), FLinearColor(0.105f,0.115f,0.13f));
+    AddPrimitive(CubeMesh, FVector(2050,0,-18), FVector(12.0f,3.5f,0.38f), FLinearColor(0.105f,0.115f,0.13f));
     AddPrimitive(CubeMesh, FVector(-2050,0,-18), FVector(12.0f,7.0f,0.38f), FLinearColor(0.105f,0.115f,0.13f));
 
     // Raised central island with restrained stone edging and a low centerpiece.
