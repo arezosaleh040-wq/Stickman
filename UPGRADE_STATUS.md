@@ -11,6 +11,8 @@ The goal is to evolve the existing Stickman project, not replace it with a separ
 - [x] Furnish the ground floor with a living room, L-shaped kitchen, island, sink, stove, fridge and dining area.
 - [x] Furnish the upper floor with bedrooms, wardrobe and study desk.
 - [x] Add an animated, interactable front door and a green "YOUR HOME" marker.
+- [x] Polish the villa facade with layered roof trim, framed reflective windows, entrance canopy, columns, warm sconces, a paved terrace, entry steps, garden path, shrubs, planters and path lights.
+- [x] Add interior finish details including rugs, wall art, a dining chandelier, kitchen cabinet fronts, handles and accent lighting.
 - [x] Add a large dedicated city park in the north-west district with intersecting and loop paths, a fountain, 20 wind-animated trees, benches, planters, a small play structure, lamps and a sign.
 - [x] Move dense decorative trees out of the street corridors so the park is the main planted area.
 - [x] Add a separate large south-east parking lot with marked bays, a wide driving aisle, 10 parked cars, lighting and a sign.
@@ -31,7 +33,7 @@ The goal is to evolve the existing Stickman project, not replace it with a separ
 
 ## Known limits / next production work
 
-- The new house, city facades, park and cars are built from procedural Godot meshes and materials. They are upgraded blockout/prototype assets, not finished photorealistic authored models.
+- The house, city facades, park and cars are built from procedural Godot meshes and materials. The house now has a more finished modern-villa presentation, but it is still not a photorealistic authored asset.
 - The mobile project remains on Godot's GL Compatibility renderer for broad Android support; it does not run Unreal Engine 5 rendering.
 - The two pedestrian bridges and existing roundabout were retained; the older roundabout already had no colored cube props.
 - Verify the house's stair traversal, door clearance, NPC/vehicle paths and performance on the actual Android phone during hands-on playtesting.
