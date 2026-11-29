@@ -8,12 +8,13 @@
 - Blueprint-callable graphics preset helper (Low / Medium / High / Epic).
 - Global foliage wind controller for material parameters.
 - Sky controller source with sun, sky atmosphere, sky light, height fog, volumetric cloud component, and optional day/night cycle.
-- World asset brief for detailed homes/buildings, pedestrians, vehicles, streets, sky, clouds, sun, and vegetation.
-- `Unreal/ART_DIRECTION.md`: detailed premium city, reflective vehicle, pedestrian, sky, lighting, material, foliage, camera, and visual acceptance targets.
-- `Unreal/Config/DefaultScalability.ini`: starting Low / Medium / High / Epic scalability values for view distance, anti-aliasing, shadows, textures, effects, foliage, and post-processing.
+- `Unreal/ART_DIRECTION.md`: premium city, reflective vehicle, pedestrian, sky, lighting, material, foliage, camera, and visual acceptance targets.
+- `Unreal/Config/DefaultScalability.ini`: starting Low / Medium / High / Epic mobile scalability values.
+- `Unreal/CITY_LAYOUT.md`: exact district arrangement with tree-free plaza/streets, north-west signature park, south-east dedicated parking lot, pedestrian navigation, traffic rules, collision requirements, and acceptance tests.
 
 ## Editor assets still required
 - No Unreal Editor-generated map, building meshes, interiors, pedestrian skeletal meshes/rigs/animations, vehicle models, foliage meshes, cloud material, wind Material Parameter Collection, production materials, UI, or Android APK exists yet.
+- The park, parking lot, and plaza layout in `CITY_LAYOUT.md` is a precise production specification; it has not yet been instantiated as a playable map.
 - Visible volumetric clouds require a compatible cloud material assigned to the sky controller in Unreal Editor.
 - Moving leaves require a Material Parameter Collection with `WindStrength` and `WindDirection`, foliage materials using World Position Offset and vertex masks, and a wind controller placed in the level.
 - The sky controller, source scaffold, and graphics settings have not been compiled or visually tested in Unreal Editor.
@@ -22,6 +23,6 @@
 ## Required validation
 1. Open `Unreal/StickmanUE.uproject` in a compatible Unreal Engine 5 installation.
 2. Generate project files and compile the C++ module.
-3. Create a level, add the sky and wind controllers, and author the required materials/assets using `Unreal/ART_DIRECTION.md`.
-4. Build a representative street block with buildings, pedestrians, vehicles, and vegetation.
+3. Create the plaza / park / parking district using `Unreal/CITY_LAYOUT.md`; add sky and wind controllers and author the required materials/assets.
+4. Build and test separate pedestrian NavMesh and vehicle lane graph; run crossing, parking, turning-radius, and stuck-recovery tests.
 5. Verify visual quality, frame pacing, memory, heat, and stability on the target Android device at each scalability tier.
