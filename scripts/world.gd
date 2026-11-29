@@ -1729,6 +1729,8 @@ func _create_sample_interior() -> void:
 	_create_storage_chest(room_center)
 	_create_home_door(room_center)
 	_create_home_marker(room_center)
+	_create_home_exterior_details(room_center)
+	_create_home_interior_finish(room_center)
 	_spawn_door("Townhouse Entrance", "Return to the city through the front entrance.", Vector3(7, 1, 10), room_center + Vector3(0, 0.18, 6.2), "Welcome home.")
 	_spawn_door("Exit Player Home", "Return to the city plaza.", room_center + Vector3(4.0, 1.0, 7.0), Vector3(7, 1, 12), "You returned to the city.")
 
@@ -2249,6 +2251,147 @@ func _add_home_platform(center: Vector3, local_position: Vector3, dimensions: Ve
 	collision.shape = shape
 	body.add_child(collision)
 
+
+func _create_home_exterior_details(center: Vector3) -> void:
+	# A polished modern-villa facade around the existing two-storey collision shell.
+	var ivory := _mat(Color(0.83, 0.78, 0.67), 0.76)
+	var dark_stone := _mat(Color(0.105, 0.145, 0.17), 0.48)
+	var bronze := _mat(Color(0.48, 0.31, 0.16), 0.28)
+	var glass := _mat(Color(0.035, 0.13, 0.19), 0.12)
+	glass.metallic = 0.42
+	var warm_light := _glow_material(Color(1.0, 0.67, 0.32))
+	var green := _mat(Color(0.10, 0.29, 0.15), 0.96)
+	var paving := _noise_material(Color(0.52, 0.50, 0.45), 0.9, 0.12, 3, 256)
+
+	# Layered parapet and facade bands make the flat roofline read as a finished home.
+	_add_room_box("VillaRoofParapetFront", center + Vector3(0, 7.48, 8.98), Vector3(20.35, 0.34, 0.42), dark_stone)
+	_add_room_box("VillaRoofParapetRear", center + Vector3(0, 7.48, -8.98), Vector3(20.35, 0.34, 0.42), dark_stone)
+	for side in [-1.0, 1.0]:
+		_add_room_box("VillaRoofParapetSide", center + Vector3(side * 9.98, 7.48, 0), Vector3(0.42, 0.34, 18.0), dark_stone)
+		_add_room_box("VillaCornerCladding", center + Vector3(side * 9.63, 3.65, 8.60), Vector3(0.34, 7.0, 0.20), ivory)
+		_add_room_box("VillaFrontFacadeBand", center + Vector3(side * 5.7, 3.78, 9.03), Vector3(8.45, 0.22, 0.20), bronze)
+	_add_room_box("VillaUpperFacadeBand", center + Vector3(0, 4.05, 9.04), Vector3(19.2, 0.20, 0.20), ivory)
+	_add_room_box("VillaEntranceCanopy", center + Vector3(0, 3.35, 9.72), Vector3(5.4, 0.22, 2.15), dark_stone)
+	_add_room_box("VillaCanopyUnderside", center + Vector3(0, 3.22, 9.72), Vector3(5.0, 0.08, 1.92), ivory)
+	for x_pos in [-2.35, 2.35]:
+		_add_room_box("VillaEntryColumn", center + Vector3(x_pos, 1.72, 9.36), Vector3(0.28, 3.25, 0.32), ivory)
+		_add_room_box("VillaColumnCap", center + Vector3(x_pos, 3.38, 9.36), Vector3(0.52, 0.18, 0.52), bronze)
+		_add_room_box("VillaEntrySconce", center + Vector3(x_pos * 0.72, 2.72, 9.18), Vector3(0.20, 0.42, 0.14), warm_light)
+
+	# Dark-framed panoramic windows and lower window sills.
+	for x_pos in [-6.2, 6.2]:
+		for y_pos in [2.45, 5.35]:
+			_add_room_box("VillaWindowOuterFrame", center + Vector3(x_pos, y_pos, 8.49), Vector3(2.42, 1.94, 0.16), dark_stone)
+			_add_room_box("VillaWindowReflectiveGlass", center + Vector3(x_pos, y_pos, 8.39), Vector3(2.08, 1.60, 0.045), glass)
+			_add_room_box("VillaWindowMullion", center + Vector3(x_pos, y_pos, 8.34), Vector3(0.055, 1.60, 0.035), bronze)
+			_add_room_box("VillaWindowSill", center + Vector3(x_pos, y_pos - 1.02, 8.47), Vector3(2.62, 0.14, 0.38), ivory)
+
+	# A broad entrance terrace, three shallow steps and a clean stone path.
+	_add_room_box("VillaFrontTerrace", center + Vector3(0, 0.10, 10.25), Vector3(12.0, 0.20, 3.0), paving)
+	for step in range(3):
+		_add_room_box("VillaEntranceStep", center + Vector3(0, 0.08 + float(step) * 0.08, 11.65 + float(step) * 0.56), Vector3(6.4, 0.16, 0.72), ivory)
+	_add_room_box("VillaGardenPath", center + Vector3(0, 0.045, 15.2), Vector3(4.2, 0.09, 5.2), paving)
+	for side in [-1.0, 1.0]:
+		_add_room_box("VillaGardenBorder", center + Vector3(side * 4.9, 0.10, 13.2), Vector3(3.1, 0.20, 4.2), dark_stone)
+		for shrub_index in range(4):
+			var shrub := MeshInstance3D.new()
+			var shrub_mesh := SphereMesh.new()
+			shrub_mesh.radius = 0.58
+			shrub_mesh.height = 0.92
+			shrub.mesh = shrub_mesh
+			shrub.position = center + Vector3(side * 4.9, 0.55, 11.9 + float(shrub_index) * 0.88)
+			shrub.material_override = green
+			add_child(shrub)
+		var planter := MeshInstance3D.new()
+		var planter_mesh := BoxMesh.new()
+		planter_mesh.size = Vector3(1.0, 0.55, 1.0)
+		planter.mesh = planter_mesh
+		planter.position = center + Vector3(side * 7.8, 0.28, 9.5)
+		planter.material_override = dark_stone
+		add_child(planter)
+		var small_tree_trunk := MeshInstance3D.new()
+		var trunk_mesh := CylinderMesh.new()
+		trunk_mesh.top_radius = 0.12
+		trunk_mesh.bottom_radius = 0.17
+		trunk_mesh.height = 1.8
+		small_tree_trunk.mesh = trunk_mesh
+		small_tree_trunk.position = center + Vector3(side * 7.8, 1.35, 9.5)
+		small_tree_trunk.material_override = bark_material
+		add_child(small_tree_trunk)
+		var small_tree_crown := MeshInstance3D.new()
+		var crown_mesh := SphereMesh.new()
+		crown_mesh.radius = 0.92
+		crown_mesh.height = 1.8
+		small_tree_crown.mesh = crown_mesh
+		small_tree_crown.position = center + Vector3(side * 7.8, 2.45, 9.5)
+		small_tree_crown.material_override = _leaf_material(Color(0.12, 0.34, 0.18), side * 2.0, 0.055)
+		add_child(small_tree_crown)
+
+	# Exterior path lights and low garden bollards.
+	for x_pos in [-5.6, 5.6]:
+		var bollard := MeshInstance3D.new()
+		var bollard_mesh := CylinderMesh.new()
+		bollard_mesh.top_radius = 0.10
+		bollard_mesh.bottom_radius = 0.14
+		bollard_mesh.height = 1.05
+		bollard.mesh = bollard_mesh
+		bollard.position = center + Vector3(x_pos, 0.55, 11.0)
+		bollard.material_override = dark_stone
+		add_child(bollard)
+		var bollard_cap := MeshInstance3D.new()
+		var cap_mesh := SphereMesh.new()
+		cap_mesh.radius = 0.18
+		cap_mesh.height = 0.24
+		bollard_cap.mesh = cap_mesh
+		bollard_cap.position = center + Vector3(x_pos, 1.12, 11.0)
+		bollard_cap.material_override = warm_light
+		add_child(bollard_cap)
+
+
+func _create_home_interior_finish(center: Vector3) -> void:
+	var rug_red := _mat(Color(0.42, 0.12, 0.10), 0.96)
+	var rug_blue := _mat(Color(0.08, 0.19, 0.29), 0.94)
+	var brass := _mat(Color(0.70, 0.49, 0.22), 0.25)
+	var warm := _glow_material(Color(1.0, 0.72, 0.40))
+	var wall_art := _mat(Color(0.62, 0.43, 0.26), 0.78)
+
+	# Rugs and skirting make the large rooms feel furnished rather than like a greybox.
+	_add_room_box("LivingRoomFeatureRug", center + Vector3(-3.3, 0.025, 3.0), Vector3(6.2, 0.045, 4.8), rug_blue)
+	_add_room_box("DiningAreaRug", center + Vector3(1.1, 0.03, -1.5), Vector3(4.8, 0.05, 3.2), rug_red)
+	_add_room_box("MainBedroomRug", center + Vector3(-5.3, 3.98, -5.8), Vector3(4.8, 0.045, 5.2), rug_red)
+	_add_room_box("SecondBedroomRug", center + Vector3(5.1, 3.98, -5.7), Vector3(4.2, 0.045, 4.8), rug_blue)
+	# Wall art and decorative wall panels.
+	for x_pos in [-7.8, -3.0, 3.2, 7.6]:
+		_add_room_box("InteriorWallArtFrame", center + Vector3(x_pos, 2.35, -8.50), Vector3(1.45, 1.10, 0.12), brass)
+		_add_room_box("InteriorWallArtCanvas", center + Vector3(x_pos, 2.35, -8.42), Vector3(1.22, 0.88, 0.04), wall_art)
+	# Pendant chandelier over dining table.
+	var chandelier := MeshInstance3D.new()
+	var chandelier_mesh := SphereMesh.new()
+	chandelier_mesh.radius = 0.30
+	chandelier_mesh.height = 0.58
+	chandelier.mesh = chandelier_mesh
+	chandelier.position = center + Vector3(1.1, 2.9, -1.5)
+	chandelier.material_override = warm
+	add_child(chandelier)
+	for x_offset in [-0.72, 0.72]:
+		var pendant := MeshInstance3D.new()
+		var pendant_mesh := CylinderMesh.new()
+		pendant_mesh.top_radius = 0.035
+		pendant_mesh.bottom_radius = 0.035
+		pendant_mesh.height = 1.05
+		pendant.mesh = pendant_mesh
+		pendant.position = center + Vector3(1.1 + x_offset, 3.28, -1.5)
+		pendant.material_override = brass
+		add_child(pendant)
+	# Kitchen details: cabinet fronts, handles and warm under-cabinet lighting.
+	for cabinet_x in [-8.0, -6.2, -4.4, -2.6]:
+		_add_room_box("KitchenUpperCabinetDoor", center + Vector3(cabinet_x, 2.0, -7.79), Vector3(1.55, 1.35, 0.045), _mat(Color(0.30, 0.35, 0.38), 0.52))
+		_add_room_box("KitchenCabinetHandle", center + Vector3(cabinet_x + 0.58, 2.0, -7.73), Vector3(0.055, 0.48, 0.055), brass)
+	_add_room_box("KitchenUnderCabinetGlow", center + Vector3(-5.1, 1.20, -7.70), Vector3(7.6, 0.045, 0.08), warm)
+	# Soft accent strips on the upper stair landing and bedroom wall.
+	_add_room_box("StairLandingAccent", center + Vector3(6.55, 4.0, -1.9), Vector3(5.2, 0.055, 0.16), brass)
+	_add_room_box("BedroomHeadboardTrim", center + Vector3(-5.4, 5.25, -7.65), Vector3(3.35, 0.10, 0.16), brass)
+	_add_room_box("SecondBedroomHeadboardTrim", center + Vector3(5.2, 5.25, -7.55), Vector3(3.0, 0.10, 0.16), brass)
 
 func _create_home_door(center: Vector3) -> void:
 	var pivot := StaticBody3D.new()
