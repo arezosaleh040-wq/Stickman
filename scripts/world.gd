@@ -56,6 +56,7 @@ func _ready() -> void:
 	_create_town()
 	_create_park()
 	_create_parking_lot()
+	_create_giant_forest()
 	_set_loading_progress(62, "GENERATING THE CITY, PARK AND PARKING")
 	await get_tree().process_frame
 	_create_landmarks()
@@ -1161,7 +1162,8 @@ func _create_town() -> void:
 		for z in range(-6, 7):
 			var reserved_park_plot := (x == -3 or x == -2) and (z == -3 or z == -2)
 			var reserved_parking_plot := (x == 2 or x == 3) and (z == 2 or z == 3)
-			if abs(x) <= 1 or abs(z) <= 1 or reserved_park_plot or reserved_parking_plot:
+			var reserved_forest_plot := x >= 3 and x <= 6 and z <= -3 and z >= -6
+			if abs(x) <= 1 or abs(z) <= 1 or reserved_park_plot or reserved_parking_plot or reserved_forest_plot:
 				continue
 			var width := rng.randf_range(6.0, 9.0)
 			var depth := rng.randf_range(6.0, 9.0)
@@ -2581,6 +2583,192 @@ func _create_park() -> void:
 func trim_material_for_park() -> StandardMaterial3D:
 	return _mat(Color(0.12, 0.15, 0.16), 0.48)
 
+
+func _create_giant_forest() -> void:
+	var forest := Node3D.new()
+	forest.name = "GreatNorthEastForest"
+	forest.position = Vector3(76.0, 0.0, -76.0)
+	add_child(forest)
+
+	var ground_mat := _noise_material(Color(0.105, 0.235, 0.105), 0.99, 0.24, 5, 512)
+	var trail_mat := _noise_material(Color(0.39, 0.32, 0.22), 0.98, 0.18, 4, 256)
+	var dark_trail := _mat(Color(0.23, 0.25, 0.19), 0.96)
+	var bark := _mat(Color(0.19, 0.105, 0.055), 0.96)
+	var leaf_a := _mat(Color(0.055, 0.22, 0.095), 0.98)
+	var leaf_b := _mat(Color(0.09, 0.30, 0.12), 0.98)
+	var leaf_c := _mat(Color(0.16, 0.36, 0.14), 0.98)
+	var stone := _mat(Color(0.31, 0.34, 0.31), 0.94)
+	var water_mat := _mat(Color(0.025, 0.24, 0.32), 0.18)
+	water_mat.metallic = 0.28
+
+	# A 58 x 58 metre forest reserve, placed outside the dense city blocks.
+	_add_parent_box(forest, "ForestFloor", Vector3(0, 0.025, 0), Vector3(58, 0.08, 58), ground_mat)
+	for side in [-1.0, 1.0]:
+		_add_parent_box(forest, "ForestBoundaryTrail", Vector3(side * 28.5, 0.09, 0), Vector3(1.15, 0.07, 57), trail_mat)
+		_add_parent_box(forest, "ForestBoundaryTrail", Vector3(0, 0.09, side * 28.5), Vector3(57, 0.07, 1.15), trail_mat)
+
+	# Winding main paths, a loop trail and a broad entrance from the west.
+	_add_parent_box(forest, "ForestEntranceTrail", Vector3(-31.0, 0.105, 0), Vector3(8.0, 0.08, 4.8), trail_mat)
+	_add_parent_box(forest, "ForestMainTrailNorth", Vector3(-12.0, 0.105, -12.0), Vector3(31.0, 0.08, 2.5), trail_mat)
+	_add_parent_box(forest, "ForestMainTrailSouth", Vector3(10.0, 0.105, 12.0), Vector3(34.0, 0.08, 2.5), trail_mat)
+	_add_parent_box(forest, "ForestCrossTrail", Vector3(0, 0.11, 0), Vector3(2.4, 0.08, 42.0), trail_mat)
+	_add_parent_box(forest, "ForestMeadowTrail", Vector3(15.0, 0.11, -5.0), Vector3(19.0, 0.08, 2.0), dark_trail)
+
+	# A shallow woodland pond with a stone edge and a tiny timber footbridge.
+	var pond := MeshInstance3D.new()
+	var pond_mesh := CylinderMesh.new()
+	pond_mesh.top_radius = 5.4
+	pond_mesh.bottom_radius = 5.4
+	pond_mesh.height = 0.12
+	pond_mesh.radial_segments = 64
+	pond.mesh = pond_mesh
+	pond.position = Vector3(15.0, 0.12, -15.0)
+	pond.material_override = water_mat
+	forest.add_child(pond)
+	var pond_rim := MeshInstance3D.new()
+	var rim_mesh := TorusMesh.new()
+	rim_mesh.inner_radius = 5.25
+	rim_mesh.outer_radius = 5.65
+	rim_mesh.rings = 12
+	rim_mesh.ring_segments = 64
+	pond_rim.mesh = rim_mesh
+	pond_rim.position = Vector3(15.0, 0.20, -15.0)
+	pond_rim.material_override = stone
+	forest.add_child(pond_rim)
+	for plank in range(7):
+		_add_parent_box(forest, "PondFootbridgePlank", Vector3(15.0, 0.34, -8.5 + float(plank) * 0.48), Vector3(2.3, 0.12, 0.40), bark)
+	for rail_x in [-1.0, 1.0]:
+		_add_parent_box(forest, "PondBridgeRail", Vector3(15.0 + rail_x * 1.05, 0.72, -7.0), Vector3(0.12, 0.75, 3.4), bark)
+
+	# Central clearing for resting and gathering.
+	var clearing := MeshInstance3D.new()
+	var clearing_mesh := CylinderMesh.new()
+	clearing_mesh.top_radius = 7.2
+	clearing_mesh.bottom_radius = 7.2
+	clearing_mesh.height = 0.10
+	clearing_mesh.radial_segments = 64
+	clearing.mesh = clearing_mesh
+	clearing.position = Vector3(-10.0, 0.12, 11.0)
+	clearing.material_override = _noise_material(Color(0.25, 0.32, 0.17), 0.99, 0.14, 3, 128)
+	forest.add_child(clearing)
+	for bench_x in [-4.0, 4.0]:
+		_add_parent_box(forest, "ForestBenchSeat", Vector3(-10.0 + bench_x, 0.62, 11.0), Vector3(2.1, 0.16, 0.62), bark)
+		_add_parent_box(forest, "ForestBenchBack", Vector3(-10.0 + bench_x, 1.02, 11.28), Vector3(2.1, 0.72, 0.14), bark)
+
+	# Dense but bounded tree population: shared meshes keep the mobile scene lighter.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 726041
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.16
+	trunk_mesh.bottom_radius = 0.25
+	trunk_mesh.height = 4.6
+	trunk_mesh.radial_segments = 7
+	var crown_mesh := SphereMesh.new()
+	crown_mesh.radius = 1.55
+	crown_mesh.height = 3.8
+	crown_mesh.radial_segments = 8
+	crown_mesh.rings = 5
+	var trunk_batch := MultiMesh.new()
+	trunk_batch.transform_format = MultiMesh.TRANSFORM_3D
+	trunk_batch.mesh = trunk_mesh
+	var crown_batches: Array[MultiMesh] = []
+	for i in range(3):
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.mesh = crown_mesh
+		crown_batches.append(batch)
+	var tree_transforms: Array[Transform3D] = []
+	var crown_transforms: Array = [[], [], []]
+	for i in range(190):
+		var px := rng.randf_range(-26.0, 26.0)
+		var pz := rng.randf_range(-26.0, 26.0)
+		# Keep the entrance, trails, pond and central clearing navigable.
+		var on_path := abs(px) < 1.9 or (abs(pz + 12.0) < 1.9 and px < 5.0) or (abs(pz - 12.0) < 1.9 and px > -5.0) or (abs(px + 12.0) < 1.8 and abs(pz + 12.0) < 17.0) or (abs(px - 10.0) < 1.7 and abs(pz - 12.0) < 18.0)
+		var near_pond := Vector2(px - 15.0, pz + 15.0).length() < 7.5
+		var in_clearing := Vector2(px + 10.0, pz - 11.0).length() < 8.2
+		if on_path or near_pond or in_clearing:
+			continue
+		var scale := rng.randf_range(0.78, 1.42)
+		var tree_pos := Vector3(px, 2.3 * scale, pz)
+		var tree_basis := Basis().scaled(Vector3(scale, scale, scale))
+		tree_transforms.append(Transform3D(tree_basis, tree_pos))
+		var crown_count := 1 + (i % 3 == 0 ? 1 : 0)
+		for crown_i in range(crown_count):
+			var offset := Vector3(rng.randf_range(-0.55, 0.55), rng.randf_range(3.1, 4.0), rng.randf_range(-0.55, 0.55)) * scale
+			var crown_basis := Basis().scaled(Vector3(scale * rng.randf_range(0.8, 1.15), scale * rng.randf_range(0.85, 1.25), scale * rng.randf_range(0.8, 1.15)))
+			crown_transforms[i % 3].append(Transform3D(crown_basis, Vector3(px, 0, pz) + offset))
+	trunk_batch.instance_count = tree_transforms.size()
+	for i in range(tree_transforms.size()):
+		trunk_batch.set_instance_transform(i, tree_transforms[i])
+	var trunks := MultiMeshInstance3D.new()
+	trunks.name = "ForestTreeTrunks"
+	trunks.multimesh = trunk_batch
+	trunks.material_override = bark
+	forest.add_child(trunks)
+	for batch_index in range(3):
+		var batch := crown_batches[batch_index]
+		batch.instance_count = crown_transforms[batch_index].size()
+		for j in range(crown_transforms[batch_index].size()):
+			batch.set_instance_transform(j, crown_transforms[batch_index][j])
+		var crowns := MultiMeshInstance3D.new()
+		crowns.name = "ForestCanopyBatch_%d" % batch_index
+		crowns.multimesh = batch
+		crowns.material_override = [leaf_a, leaf_b, leaf_c][batch_index]
+		forest.add_child(crowns)
+
+	# Understory shrubs and scattered boulders add depth along the trail edges.
+	for i in range(48):
+		var shrub := MeshInstance3D.new()
+		var shrub_mesh := SphereMesh.new()
+		var shrub_scale := rng.randf_range(0.35, 0.72)
+		shrub_mesh.radius = shrub_scale
+		shrub_mesh.height = shrub_scale * 1.2
+		shrub.mesh = shrub_mesh
+		shrub.position = Vector3(rng.randf_range(-26.0, 26.0), shrub_scale * 0.55, rng.randf_range(-26.0, 26.0))
+		shrub.material_override = leaf_b if i % 2 == 0 else leaf_c
+		forest.add_child(shrub)
+	for i in range(24):
+		var rock := MeshInstance3D.new()
+		var rock_mesh := SphereMesh.new()
+		var rock_scale := rng.randf_range(0.35, 1.0)
+		rock_mesh.radius = rock_scale
+		rock_mesh.height = rock_scale * 0.7
+		rock.mesh = rock_mesh
+		rock.position = Vector3(rng.randf_range(-26.0, 26.0), rock_scale * 0.35, rng.randf_range(-26.0, 26.0))
+		rock.material_override = stone
+		forest.add_child(rock)
+
+	# Forest entrance gate, sign and warm lanterns.
+	for gate_x in [-2.6, 2.6]:
+		_add_parent_box(forest, "ForestGatePost", Vector3(-28.0, 1.7, gate_x), Vector3(0.38, 3.4, 0.38), bark)
+		_add_parent_box(forest, "ForestGateStoneBase", Vector3(-28.0, 0.28, gate_x), Vector3(0.85, 0.56, 0.85), stone)
+	_add_parent_box(forest, "ForestGateHeader", Vector3(-28.0, 3.35, 0), Vector3(0.48, 0.42, 5.8), bark)
+	var sign := Label3D.new()
+	sign.text = "GREAT FOREST"
+	sign.font_size = 76
+	sign.pixel_size = 0.012
+	sign.position = Vector3(-27.45, 2.25, 0)
+	sign.rotation.y = PI / 2.0
+	sign.modulate = Color(0.88, 0.96, 0.82)
+	forest.add_child(sign)
+	for lamp_z in [-4.2, 4.2]:
+		var lamp := MeshInstance3D.new()
+		var lamp_mesh := CylinderMesh.new()
+		lamp_mesh.top_radius = 0.06
+		lamp_mesh.bottom_radius = 0.10
+		lamp_mesh.height = 4.2
+		lamp.mesh = lamp_mesh
+		lamp.position = Vector3(-25.0, 2.1, lamp_z)
+		lamp.material_override = bark
+		forest.add_child(lamp)
+		var globe := MeshInstance3D.new()
+		var globe_mesh := SphereMesh.new()
+		globe_mesh.radius = 0.24
+		globe_mesh.height = 0.48
+		globe.mesh = globe_mesh
+		globe.position = Vector3(-25.0, 4.2, lamp_z)
+		globe.material_override = _glow_material(Color(0.95, 0.75, 0.40))
+		forest.add_child(globe)
 
 func _create_park_tree(parent: Node3D, local_position: Vector3, size_scale: float, tree_index: int) -> void:
 	var rng := RandomNumberGenerator.new()
