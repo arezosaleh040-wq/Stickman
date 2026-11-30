@@ -652,7 +652,7 @@ func _apply_skin_preview_palette() -> void:
 		var tint: Color
 		if part_name == "Head":
 			tint = palette.skin
-		elif part_name in ["Torso","Visor","ChestCore","ShoulderArmor"]:
+		elif part_name in ["Torso","Visor","ChestCore","ShoulderArmor","Accent"]:
 			tint = palette.accent
 		else:
 			tint = palette.dark
