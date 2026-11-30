@@ -1761,8 +1761,8 @@ func _create_sample_interior() -> void:
 	_create_home_marker(room_center)
 	_create_home_exterior_details(room_center)
 	_create_home_interior_finish(room_center)
-	_spawn_door("Townhouse Entrance", "Return to the city through the front entrance.", Vector3(7, 1, 10), room_center + Vector3(0, 0.18, 6.2), "Welcome home.")
-	_spawn_door("Exit Player Home", "Return to the city plaza.", room_center + Vector3(4.0, 1.0, 7.0), Vector3(7, 1, 12), "You returned to the city.")
+	_spawn_door("Townhouse Entrance", "Return to the city through the front entrance.", Vector3(7, 1, 10), room_center + Vector3(0, 0.18, 6.2), "Welcome home.", true)
+	_spawn_door("Exit Player Home", "Return to the city plaza.", room_center + Vector3(4.0, 1.0, 7.0), Vector3(7, 1, 12), "You returned to the city.", false)
 
 func _create_storage_chest(room_center: Vector3) -> void:
 	var chest := StaticBody3D.new()
@@ -1801,12 +1801,13 @@ func _create_storage_chest(room_center: Vector3) -> void:
 	chest.add_child(collision)
 
 
-func _spawn_door(title: String, info: String, pos: Vector3, destination: Vector3, feedback: String) -> void:
+func _spawn_door(title: String, info: String, pos: Vector3, destination: Vector3, feedback: String, enters_home: bool = false) -> void:
 	var portal := Area3D.new()
 	portal.set_script(load("res://scripts/door_portal.gd"))
 	portal.set("display_name", title)
 	portal.set("destination", destination)
 	portal.set("message", feedback)
+	portal.set("enters_home", enters_home)
 	portal.position = pos
 	add_child(portal)
 	var mesh := MeshInstance3D.new()
