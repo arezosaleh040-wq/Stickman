@@ -58,64 +58,65 @@ func _arrest_player(player: CharacterBody3D) -> void:
 
 func _build_officer() -> void:
 	var uniform := StandardMaterial3D.new()
-	uniform.albedo_color = Color(0.055, 0.14, 0.32)
-	uniform.roughness = 0.7
+	uniform.albedo_color = Color(0.035, 0.12, 0.27)
+	uniform.roughness = 0.42
 	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.025, 0.035, 0.055)
-	var skin := StandardMaterial3D.new()
-	skin.albedo_color = Color(0.72, 0.56, 0.43)
+	dark.albedo_color = Color(0.018, 0.022, 0.03)
+	dark.roughness = 0.34
+	var badge_material := StandardMaterial3D.new()
+	badge_material.albedo_color = Color(0.95, 0.72, 0.22)
 	var torso := MeshInstance3D.new()
 	var torso_mesh := CapsuleMesh.new()
-	torso_mesh.radius = 0.25
-	torso_mesh.height = 0.9
+	torso_mesh.radius = 0.12
+	torso_mesh.height = 0.74
 	torso.mesh = torso_mesh
-	torso.position.y = 1.05
+	torso.position.y = 1.15
 	torso.material_override = uniform
 	add_child(torso)
 	var head := MeshInstance3D.new()
 	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.2
-	head_mesh.height = 0.4
+	head_mesh.radius = 0.205
+	head_mesh.height = 0.42
 	head.mesh = head_mesh
-	head.position.y = 1.77
-	head.material_override = skin
+	head.position.y = 1.72
+	head.material_override = dark
 	add_child(head)
-	var cap := MeshInstance3D.new()
-	var cap_mesh := BoxMesh.new()
-	cap_mesh.size = Vector3(0.43, 0.12, 0.43)
-	cap.mesh = cap_mesh
-	cap.position.y = 1.99
-	cap.material_override = dark
-	add_child(cap)
-	var badge := MeshInstance3D.new()
-	var badge_mesh := BoxMesh.new()
-	badge_mesh.size = Vector3(0.12, 0.16, 0.035)
-	badge.mesh = badge_mesh
-	badge.position = Vector3(0.12, 1.28, -0.24)
-	var badge_material := StandardMaterial3D.new()
-	badge_material.albedo_color = Color(0.95, 0.72, 0.22)
-	badge.material_override = badge_material
-	add_child(badge)
 	for side in [-1.0, 1.0]:
 		var arm := MeshInstance3D.new()
 		var arm_mesh := CapsuleMesh.new()
-		arm_mesh.radius = 0.105
-		arm_mesh.height = 0.72
+		arm_mesh.radius = 0.052
+		arm_mesh.height = 0.68
 		arm.mesh = arm_mesh
-		arm.position = Vector3(side * 0.34, 1.0, 0.0)
+		arm.position = Vector3(side * 0.17, 1.10, 0)
 		arm.material_override = uniform
 		add_child(arm)
+		var hand := MeshInstance3D.new()
+		var hand_mesh := SphereMesh.new()
+		hand_mesh.radius = 0.06
+		hand_mesh.height = 0.12
+		hand.mesh = hand_mesh
+		hand.position = Vector3(side * 0.17, 0.75, 0)
+		hand.material_override = dark
+		add_child(hand)
 		var leg := MeshInstance3D.new()
 		var leg_mesh := CapsuleMesh.new()
-		leg_mesh.radius = 0.12
-		leg_mesh.height = 0.78
+		leg_mesh.radius = 0.064
+		leg_mesh.height = 0.82
 		leg.mesh = leg_mesh
-		leg.position = Vector3(side * 0.13, 0.38, 0.0)
+		leg.position = Vector3(side * 0.085, 0.35, 0)
 		leg.material_override = dark
 		add_child(leg)
+	var badge := MeshInstance3D.new()
+	var badge_mesh := SphereMesh.new()
+	badge_mesh.radius = 0.035
+	badge_mesh.height = 0.07
+	badge.mesh = badge_mesh
+	badge.position = Vector3(0.075, 1.22, -0.115)
+	badge.material_override = badge_material
+	add_child(badge)
 	var collision := CollisionShape3D.new()
 	var capsule_shape := CapsuleShape3D.new()
-	capsule_shape.radius = 0.32
+	capsule_shape.radius = 0.23
 	capsule_shape.height = 1.9
 	collision.shape = capsule_shape
 	collision.position.y = 0.95
