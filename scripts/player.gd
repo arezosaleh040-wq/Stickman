@@ -65,8 +65,9 @@ var inventory_hotbar_buttons: Array[Button] = []
 var storage_buttons: Array[Button] = []
 
 func _ready() -> void:
-	floor_snap_length = 0.38
-	safe_margin = 0.01
+	floor_snap_length = 0.48
+	floor_max_angle = deg_to_rad(50.0)
+	safe_margin = 0.015
 	max_slides = 8
 	add_to_group("player")
 	_add_input_actions()
@@ -153,6 +154,7 @@ func _physics_process(delta: float) -> void:
 		_assist_stair_step(direction)
 
 	move_and_slide()
+	_update_third_person_camera_collision()
 	_update_home_camera_mode()
 	if not was_on_floor and is_on_floor():
 		landing_bounce = 0.22
@@ -274,13 +276,40 @@ func _animate_character(delta: float, input_vector: Vector2) -> void:
 	_update_cape_motion(delta, horizontal_speed, sprinting, airborne)
 
 func _assist_stair_step(direction: Vector3) -> void:
-	var horizontal_motion := direction.normalized() * 0.18
+	# Try several small step heights so curbs and stair lips do not trap the capsule.
+	var horizontal_motion := direction.normalized() * 0.22
 	if not test_move(global_transform, horizontal_motion):
 		return
-	var raised_transform := global_transform
-	raised_transform.origin.y += 0.10
-	if not test_move(raised_transform, horizontal_motion):
-		global_position.y += 0.10
+	for lift in [0.12, 0.22, 0.32, 0.40]:
+		var raised_transform := global_transform
+		raised_transform.origin.y += lift
+		if test_move(raised_transform, horizontal_motion):
+			continue
+		# Only accept the step if a walkable surface is still directly underneath.
+		var landing_transform := raised_transform
+		landing_transform.origin += horizontal_motion
+		if test_move(landing_transform, Vector3.DOWN * (lift + 0.18)):
+			global_position.y += lift
+			return
+
+func _update_third_person_camera_collision() -> void:
+	if first_person:
+		camera.position = Vector3(0.0, 0.03, 0.02)
+		return
+	var desired_local := Vector3(0.0, 0.55, camera_distance)
+	camera.position = desired_local
+	var pivot_origin := camera_pivot.global_position
+	var desired_world := camera_pivot.to_global(desired_local)
+	var ray := PhysicsRayQueryParameters3D.create(pivot_origin, desired_world)
+	ray.exclude = [self]
+	ray.collision_mask = 1
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	if not hit.is_empty():
+		var hit_position: Vector3 = hit.position
+		var hit_normal: Vector3 = hit.normal
+		camera.global_position = hit_position + hit_normal * 0.22
+	else:
+		camera.global_position = desired_world
 
 
 func _build_cape() -> void:
