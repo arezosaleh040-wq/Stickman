@@ -21,7 +21,6 @@ var touch_edit_done: Button
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var first_person := false
 var inside_home := false
-var first_person_before_home := false
 var sensitivity_multiplier := 1.0
 var invert_look_y := false
 var camera_fov := 75.0
@@ -617,20 +616,19 @@ func _add_local_box(parent: Node3D, label: String, pos: Vector3, size_value: Vec
 	node.material_override = mat
 	parent.add_child(node)
 
-func _update_home_camera_mode() -> void:
-	# The player's home interior is centred at (-40, 40). Keep first-person
-	# locked while the player is inside, then restore their previous camera.
-	var inside_now := absf(global_position.x + 40.0) < 9.35 and absf(global_position.z - 40.0) < 8.35 and global_position.y < 7.2 and global_position.y > -0.5
-	if inside_now == inside_home:
+func set_home_interior(is_inside: bool) -> void:
+	# Door portals call this directly, so camera mode changes exactly at entry/exit.
+	if inside_home == is_inside:
 		return
-	if inside_now:
-		first_person_before_home = first_person
-		inside_home = true
-		first_person = true
-	else:
-		inside_home = false
-		first_person = first_person_before_home
+	inside_home = is_inside
+	first_person = is_inside
 	_apply_camera_mode()
+
+func _update_home_camera_mode() -> void:
+	# Fallback for loading a save while already inside the home.
+	var inside_now := absf(global_position.x + 40.0) < 9.35 and absf(global_position.z - 40.0) < 8.35 and global_position.y < 7.2 and global_position.y > -0.5
+	if inside_now != inside_home:
+		set_home_interior(inside_now)
 
 func _apply_camera_mode() -> void:
 	camera.position = Vector3(0, 0.03, 0.02) if first_person else Vector3(0, 0.55, camera_distance)
