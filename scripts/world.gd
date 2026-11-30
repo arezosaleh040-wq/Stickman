@@ -1722,7 +1722,6 @@ func _create_sample_interior() -> void:
 	_add_home_wall(room_center, Vector3(-8.9, 5.42, -4.8), Vector3(0.18, 3.0, 6.0), interior_wall, "UpperWestBedroomSideWall")
 	_add_home_wall(room_center, Vector3(8.9, 5.42, -4.8), Vector3(0.18, 3.0, 6.0), interior_wall, "UpperEastBedroomSideWall")
 	_add_home_wall(room_center, Vector3(-2.2, 5.42, -2.35), Vector3(5.4, 3.0, 0.18), interior_wall, "UpperLandingBackWall")
-	_add_home_wall(room_center, Vector3(7.9, 5.42, -2.35), Vector3(3.8, 3.0, 0.18), interior_wall, "UpperLandingEastWall")
 
 	# Smooth, continuous stair ramp: decorative treads have no collision so
 	# the player never catches on 31 cm step edges while walking upstairs.
