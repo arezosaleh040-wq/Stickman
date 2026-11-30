@@ -555,96 +555,73 @@ func _build_skin_preview_model() -> void:
 	var palette: Dictionary = _skin_palettes()[clampi(GameState.character_skin,0,9)]
 	var dark_mat := _skin_material(palette.dark,0.34)
 	var accent_mat := _skin_material(palette.accent,0.24)
-	var skin_mat := _skin_material(palette.skin,0.48)
+	var skin_mat := _skin_material(Color(0.018,0.022,0.03),0.34)
 
-	var torso := _skin_mesh("PreviewTorso",CapsuleMesh.new(),Vector3(0,1.15,0),accent_mat)
-	(torso.mesh as CapsuleMesh).radius = 0.22
-	(torso.mesh as CapsuleMesh).height = 0.82
+	var torso := _skin_mesh("PreviewTorso",CapsuleMesh.new(),Vector3(0,1.15,0),dark_mat)
+	(torso.mesh as CapsuleMesh).radius = 0.115
+	(torso.mesh as CapsuleMesh).height = 0.72
 	skin_preview_model.add_child(torso)
-	var head := _skin_mesh("PreviewHead",SphereMesh.new(),Vector3(0,1.82,0),skin_mat)
-	(head.mesh as SphereMesh).radius = 0.28
-	(head.mesh as SphereMesh).height = 0.56
+	skin_preview_parts["Torso"] = torso
+	var head := _skin_mesh("PreviewHead",SphereMesh.new(),Vector3(0,1.72,0),skin_mat)
+	(head.mesh as SphereMesh).radius = 0.255
+	(head.mesh as SphereMesh).height = 0.51
 	skin_preview_model.add_child(head)
 	skin_preview_parts["Head"] = head
-	skin_preview_parts["Torso"] = torso
-
-	var visor := _skin_mesh("EnergyVisor",BoxMesh.new(),Vector3(0,1.88,-0.245),accent_mat)
-	(visor.mesh as BoxMesh).size = Vector3(0.40,0.085,0.06)
-	skin_preview_model.add_child(visor)
-	skin_preview_parts["Visor"] = visor
-	var chest_core := _skin_mesh("ChestReactor",CylinderMesh.new(),Vector3(0,1.20,-0.215),accent_mat)
-	(chest_core.mesh as CylinderMesh).top_radius = 0.105
-	(chest_core.mesh as CylinderMesh).bottom_radius = 0.105
-	(chest_core.mesh as CylinderMesh).height = 0.055
-	chest_core.rotation.x = PI * 0.5
-	skin_preview_model.add_child(chest_core)
-	skin_preview_parts["ChestCore"] = chest_core
-
 	var hip := _skin_mesh("PreviewHip",CapsuleMesh.new(),Vector3(0,0.72,0),dark_mat)
-	(hip.mesh as CapsuleMesh).radius = 0.19
-	(hip.mesh as CapsuleMesh).height = 0.3
+	(hip.mesh as CapsuleMesh).radius = 0.105
+	(hip.mesh as CapsuleMesh).height = 0.28
 	skin_preview_model.add_child(hip)
-	for side in [-1.0,1.0]:
-		var shoulder := _skin_mesh("ShoulderArmor",SphereMesh.new(),Vector3(side*0.29,1.48,0),accent_mat)
-		(shoulder.mesh as SphereMesh).radius = 0.19
-		(shoulder.mesh as SphereMesh).height = 0.22
-		shoulder.scale = Vector3(1.0,0.75,0.85)
-		skin_preview_model.add_child(shoulder)
-		skin_preview_parts["ShoulderArmor"] = shoulder
+	var chest_line := _skin_mesh("PreviewAccent",CapsuleMesh.new(),Vector3(0,1.27,-0.105),accent_mat)
+	(chest_line.mesh as CapsuleMesh).radius = 0.018
+	(chest_line.mesh as CapsuleMesh).height = 0.30
+	chest_line.rotation.z = PI / 2.0
+	skin_preview_model.add_child(chest_line)
+	skin_preview_parts["Accent"] = chest_line
 
+	for side in [-1.0,1.0]:
 		var arm_pivot := Node3D.new()
-		arm_pivot.position = Vector3(side*0.29,1.43,0)
+		arm_pivot.position = Vector3(side*0.15,1.43,0)
 		skin_preview_model.add_child(arm_pivot)
-		var upper_arm := _skin_mesh("UpperArm",CapsuleMesh.new(),Vector3(0,-0.19,0),dark_mat)
-		(upper_arm.mesh as CapsuleMesh).radius = 0.105
-		(upper_arm.mesh as CapsuleMesh).height = 0.40
+		var upper_arm := _skin_mesh("UpperArm",CapsuleMesh.new(),Vector3(0,-0.17,0),dark_mat)
+		(upper_arm.mesh as CapsuleMesh).radius = 0.052
+		(upper_arm.mesh as CapsuleMesh).height = 0.39
 		arm_pivot.add_child(upper_arm)
 		var elbow := Node3D.new()
-		elbow.position.y = -0.37
+		elbow.position.y = -0.34
 		arm_pivot.add_child(elbow)
-		var forearm := _skin_mesh("Forearm",CapsuleMesh.new(),Vector3(0,-0.16,0),dark_mat)
-		(forearm.mesh as CapsuleMesh).radius = 0.09
+		var forearm := _skin_mesh("Forearm",CapsuleMesh.new(),Vector3(0,-0.15,0),dark_mat)
+		(forearm.mesh as CapsuleMesh).radius = 0.048
 		(forearm.mesh as CapsuleMesh).height = 0.34
 		elbow.add_child(forearm)
-		var glove := _skin_mesh("Glove",SphereMesh.new(),Vector3(0,-0.34,-0.015),accent_mat)
-		(glove.mesh as SphereMesh).radius = 0.095
-		(glove.mesh as SphereMesh).height = 0.15
-		elbow.add_child(glove)
+		var hand := _skin_mesh("Hand",SphereMesh.new(),Vector3(0,-0.32,0),dark_mat)
+		(hand.mesh as SphereMesh).radius = 0.06
+		(hand.mesh as SphereMesh).height = 0.12
+		elbow.add_child(hand)
 		skin_preview_arms.append(arm_pivot)
 		skin_preview_arm_elbows.append(elbow)
 
 		var leg_pivot := Node3D.new()
-		leg_pivot.position = Vector3(side*0.12,0.66,0)
+		leg_pivot.position = Vector3(side*0.085,0.68,0)
 		skin_preview_model.add_child(leg_pivot)
 		var upper_leg := _skin_mesh("UpperLeg",CapsuleMesh.new(),Vector3(0,-0.19,0),dark_mat)
-		(upper_leg.mesh as CapsuleMesh).radius = 0.115
-		(upper_leg.mesh as CapsuleMesh).height = 0.40
+		(upper_leg.mesh as CapsuleMesh).radius = 0.064
+		(upper_leg.mesh as CapsuleMesh).height = 0.43
 		leg_pivot.add_child(upper_leg)
 		var knee := Node3D.new()
 		knee.position.y = -0.38
 		leg_pivot.add_child(knee)
-		var knee_guard := _skin_mesh("KneeGuard",SphereMesh.new(),Vector3(0,0,-0.085),accent_mat)
-		(knee_guard.mesh as SphereMesh).radius = 0.12
-		(knee_guard.mesh as SphereMesh).height = 0.14
-		knee.add_child(knee_guard)
 		var lower_leg := _skin_mesh("LowerLeg",CapsuleMesh.new(),Vector3(0,-0.19,0),dark_mat)
-		(lower_leg.mesh as CapsuleMesh).radius = 0.10
-		(lower_leg.mesh as CapsuleMesh).height = 0.39
+		(lower_leg.mesh as CapsuleMesh).radius = 0.058
+		(lower_leg.mesh as CapsuleMesh).height = 0.40
 		knee.add_child(lower_leg)
-		var boot := _skin_mesh("Boot",BoxMesh.new(),Vector3(0,-0.39,-0.10),accent_mat)
-		(boot.mesh as BoxMesh).size = Vector3(0.25,0.15,0.38)
-		knee.add_child(boot)
+		var foot := _skin_mesh("Foot",CapsuleMesh.new(),Vector3(0,-0.39,-0.08),accent_mat)
+		(foot.mesh as CapsuleMesh).radius = 0.065
+		(foot.mesh as CapsuleMesh).height = 0.22
+		foot.rotation.x = PI/2.0
+		knee.add_child(foot)
 		skin_preview_legs.append(leg_pivot)
 		skin_preview_leg_knees.append(knee)
 
-	var shoulder_line := _skin_mesh("ChestArmorTrim",BoxMesh.new(),Vector3(0,1.48,-0.205),accent_mat)
-	(shoulder_line.mesh as BoxMesh).size = Vector3(0.38,0.065,0.05)
-	skin_preview_model.add_child(shoulder_line)
-	var cape := _skin_mesh("PreviewCape",BoxMesh.new(),Vector3(0,1.12,0.19),dark_mat)
-	(cape.mesh as BoxMesh).size = Vector3(0.72,1.02,0.075)
-	cape.rotation.x = -0.12
-	skin_preview_model.add_child(cape)
-	skin_preview_parts["Cape"] = cape
 
 func _skin_mesh(label: String, mesh: Mesh, position_value: Vector3, material: Material) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
