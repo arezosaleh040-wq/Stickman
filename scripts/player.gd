@@ -414,72 +414,27 @@ func _build_character() -> void:
 	leg_pivots.clear()
 	leg_knees.clear()
 	leg_feet.clear()
-
-	var dark := _material(Color(0.045, 0.055, 0.075), 0.38)
-	var accent := _material(Color(0.05, 0.72, 0.95), 0.3)
-	var skin := _material(Color(0.92, 0.78, 0.62), 0.55)
-	body_head = _add_sphere("Head", Vector3(0, 1.69, 0), Vector3(0.27, 0.29, 0.27), skin)
-	body_torso = _add_capsule("Torso", Vector3(0, 1.12, 0), 0.17, 0.74, accent)
-	body_hip = _add_capsule("Hip", Vector3(0, 0.75, 0), 0.17, 0.25, dark)
-
-	_add_limb("LeftArm", Vector3(-0.22, 1.45, 0), 0.068, 0.64, dark)
-	_add_limb("RightArm", Vector3(0.22, 1.45, 0), 0.068, 0.64, dark)
-	_add_limb("LeftLeg", Vector3(-0.105, 0.76, 0), 0.09, 0.78, dark)
-	_add_limb("RightLeg", Vector3(0.105, 0.76, 0), 0.09, 0.78, dark)
-
-	_add_box("Visor", Vector3(0, 1.72, -0.238), Vector3(0.27, 0.075, 0.045), accent)
-	_add_box("ChestCore", Vector3(0, 1.23, -0.17), Vector3(0.20, 0.19, 0.055), accent)
-	_add_box("LeftShoulderArmor", Vector3(-0.245, 1.43, -0.015), Vector3(0.22, 0.15, 0.25), accent)
-	_add_box("RightShoulderArmor", Vector3(0.245, 1.43, -0.015), Vector3(0.22, 0.15, 0.25), accent)
-	_add_box("WaistPlate", Vector3(0, 0.83, -0.15), Vector3(0.31, 0.13, 0.07), accent)
-	_add_box("BackUnit", Vector3(0, 1.28, 0.16), Vector3(0.27, 0.34, 0.18), dark)
-	_add_capsule("NeckSeal", Vector3(0, 1.49, 0), 0.13, 0.16, dark)
-	_add_local_box(visual_root, "HelmetCrown", Vector3(0, 1.925, 0.005), Vector3(0.34, 0.085, 0.32), accent)
-	_add_local_box(visual_root, "HelmetLeftPod", Vector3(-0.245, 1.69, 0.0), Vector3(0.075, 0.16, 0.18), accent)
-	_add_local_box(visual_root, "HelmetRightPod", Vector3(0.245, 1.69, 0.0), Vector3(0.075, 0.16, 0.18), accent)
-	_add_local_box(body_torso, "ChestArmorPlate", Vector3(0, 0.06, -0.178), Vector3(0.34, 0.34, 0.075), accent)
-	_add_local_box(body_torso, "ChestLeftRib", Vector3(-0.205, 0.015, -0.105), Vector3(0.065, 0.22, 0.075), dark)
-	_add_local_box(body_torso, "ChestRightRib", Vector3(0.205, 0.015, -0.105), Vector3(0.065, 0.22, 0.075), dark)
-	_add_local_box(body_torso, "ChestLowerTrim", Vector3(0, -0.18, -0.145), Vector3(0.27, 0.055, 0.07), accent)
-	_add_local_box(body_hip, "LeftHipArmor", Vector3(-0.14, 0.015, -0.105), Vector3(0.12, 0.22, 0.08), accent)
-	_add_local_box(body_hip, "RightHipArmor", Vector3(0.14, 0.015, -0.105), Vector3(0.12, 0.22, 0.08), accent)
+	var dark := _material(Color(0.018, 0.024, 0.035), 0.32)
+	var accent := _material(Color(0.02, 0.66, 0.95), 0.24)
+	accent.emission_enabled = true
+	accent.emission = Color(0.0, 0.42, 0.85)
+	accent.emission_energy_multiplier = 0.8
+	var skin := _material(Color(0.025, 0.03, 0.045), 0.34)
+	# Smooth rounded stickman silhouette: no helmet, armor plates or square parts.
+	body_head = _add_sphere("Head", Vector3(0, 1.72, 0), Vector3(0.255, 0.27, 0.255), skin)
+	body_torso = _add_capsule("Torso", Vector3(0, 1.16, 0), 0.115, 0.72, dark)
+	body_hip = _add_capsule("Hip", Vector3(0, 0.72, 0), 0.105, 0.28, dark)
+	_add_limb("LeftArm", Vector3(-0.15, 1.43, 0), 0.052, 0.66, dark)
+	_add_limb("RightArm", Vector3(0.15, 1.43, 0), 0.052, 0.66, dark)
+	_add_limb("LeftLeg", Vector3(-0.085, 0.68, 0), 0.064, 0.82, dark)
+	_add_limb("RightLeg", Vector3(0.085, 0.68, 0), 0.064, 0.82, dark)
+	var chest_line := _add_capsule("ChestGlow", Vector3(0, 1.27, -0.105), 0.018, 0.30, accent)
+	chest_line.rotation.z = PI / 2.0
+	var waist_line := _add_capsule("WaistGlow", Vector3(0, 0.88, -0.095), 0.014, 0.22, accent)
+	waist_line.rotation.z = PI / 2.0
 	_build_cape()
 	apply_selected_skin()
 
-
-func apply_selected_skin() -> void:
-	if visual_root == null:
-		return
-	var palettes := [
-		[Color(0.035, 0.045, 0.065), Color(0.0, 0.78, 1.0), Color(0.92, 0.78, 0.62)],
-		[Color(0.12, 0.035, 0.025), Color(1.0, 0.24, 0.055), Color(0.78, 0.57, 0.42)],
-		[Color(0.045, 0.075, 0.045), Color(0.48, 0.95, 0.23), Color(0.84, 0.68, 0.52)],
-		[Color(0.035, 0.025, 0.075), Color(0.72, 0.25, 1.0), Color(0.72, 0.63, 0.57)],
-		[Color(0.055, 0.11, 0.18), Color(0.32, 0.86, 1.0), Color(0.83, 0.9, 0.96)],
-		[Color(0.16, 0.025, 0.045), Color(1.0, 0.12, 0.18), Color(0.9, 0.69, 0.55)],
-		[Color(0.16, 0.12, 0.045), Color(1.0, 0.72, 0.18), Color(0.92, 0.77, 0.58)],
-		[Color(0.085, 0.025, 0.12), Color(1.0, 0.14, 0.62), Color(0.89, 0.72, 0.68)],
-		[Color(0.02, 0.10, 0.11), Color(0.0, 0.88, 0.78), Color(0.72, 0.82, 0.75)],
-		[Color(0.08, 0.065, 0.04), Color(1.0, 0.52, 0.1), Color(0.72, 0.60, 0.48)]
-	]
-	var palette: Array = palettes[clampi(GameState.character_skin, 0, palettes.size() - 1)]
-	for node in visual_root.find_children("*", "MeshInstance3D", true, false):
-		var mesh_node := node as MeshInstance3D
-		if mesh_node.name == "AnimatedFabric" or mesh_node.name == "CapeCollar":
-			continue
-		var accent_part := mesh_node.name in ["Torso", "Visor", "ChestCore", "LeftShoulderArmor", "RightShoulderArmor", "WaistPlate", "HelmetCrown", "HelmetLeftPod", "HelmetRightPod", "ChestArmorPlate", "ChestLowerTrim", "LeftHipArmor", "RightHipArmor"] or mesh_node.name.ends_with("Shoe") or mesh_node.name.ends_with("KneePad") or mesh_node.name.ends_with("ElbowArmor") or mesh_node.name.ends_with("ForearmArmor") or mesh_node.name.ends_with("ShinGuard")
-		var material: StandardMaterial3D
-		if mesh_node.name == "Head":
-			material = _material(palette[2], 0.5)
-		elif accent_part:
-			material = _material(palette[1], 0.28)
-			if mesh_node.name in ["Visor", "ChestCore"]:
-				material.emission_enabled = true
-				material.emission = palette[1]
-				material.emission_energy_multiplier = 0.65
-		else:
-			material = _material(palette[0], 0.42)
-		mesh_node.material_override = material
 
 func _material(color: Color, rough: float) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -514,116 +469,73 @@ func _add_capsule(label: String, pos: Vector3, radius: float, height: float, mat
 
 func _add_limb(label: String, pos: Vector3, radius: float, length: float, mat: Material) -> void:
 	var is_arm := label.ends_with("Arm")
-	var upper_length := length * (0.52 if is_arm else 0.50)
-	var lower_length := length - upper_length - (0.12 if not is_arm else 0.0)
+	var upper_length := length * 0.52
+	var lower_length := length - upper_length
 	var pivot := Node3D.new()
 	pivot.name = label + "Pivot"
 	pivot.position = pos
 	visual_root.add_child(pivot)
-
 	var upper := MeshInstance3D.new()
 	upper.name = label + "Upper"
 	var upper_shape := CapsuleMesh.new()
 	upper_shape.radius = radius
-	upper_shape.height = upper_length
+	upper_shape.height = upper_length + radius * 1.6
 	upper.mesh = upper_shape
 	upper.position.y = -upper_length * 0.5
 	upper.material_override = mat
 	pivot.add_child(upper)
-
 	var joint := Node3D.new()
 	joint.name = label + ("Elbow" if is_arm else "Knee")
 	joint.position.y = -upper_length
 	pivot.add_child(joint)
 	var joint_mesh := MeshInstance3D.new()
-	joint_mesh.name = label + ("ElbowJoint" if is_arm else "KneeJoint")
+	joint_mesh.name = label + "Joint"
 	var joint_shape := SphereMesh.new()
-	joint_shape.radius = radius * 1.12
-	joint_shape.height = radius * 2.24
+	joint_shape.radius = radius * 1.04
+	joint_shape.height = radius * 2.08
 	joint_mesh.mesh = joint_shape
 	joint_mesh.material_override = mat
 	joint.add_child(joint_mesh)
-
 	var lower := MeshInstance3D.new()
 	lower.name = label + ("Forearm" if is_arm else "LowerLeg")
 	var lower_shape := CapsuleMesh.new()
-	lower_shape.radius = radius * 0.88
-	lower_shape.height = lower_length
+	lower_shape.radius = radius * 0.92
+	lower_shape.height = lower_length + radius * 1.5
 	lower.mesh = lower_shape
 	lower.position.y = -lower_length * 0.5
 	lower.material_override = mat
 	joint.add_child(lower)
-
 	if is_arm:
-		var elbow_armor := MeshInstance3D.new()
-		elbow_armor.name = label + "ElbowArmor"
-		var armor_shape := SphereMesh.new()
-		armor_shape.radius = radius * 1.35
-		armor_shape.height = radius * 1.6
-		elbow_armor.mesh = armor_shape
-		elbow_armor.position = Vector3(0, 0.0, -radius * 0.55)
-		elbow_armor.material_override = mat
-		joint.add_child(elbow_armor)
 		var hand := MeshInstance3D.new()
 		hand.name = label + "Glove"
 		var hand_shape := SphereMesh.new()
-		hand_shape.radius = radius * 1.12
-		hand_shape.height = radius * 2.1
+		hand_shape.radius = radius * 1.25
+		hand_shape.height = radius * 2.5
 		hand.mesh = hand_shape
-		hand.position.y = -lower_length - 0.045
+		hand.position.y = -lower_length - 0.035
 		hand.material_override = mat
 		joint.add_child(hand)
-		var forearm_armor := MeshInstance3D.new()
-		forearm_armor.name = label + "ForearmArmor"
-		var forearm_box := BoxMesh.new()
-		forearm_box.size = Vector3(radius * 2.45, lower_length * 0.34, radius * 0.62)
-		forearm_armor.mesh = forearm_box
-		forearm_armor.position = Vector3(0, -lower_length * 0.53, -radius * 0.72)
-		forearm_armor.material_override = mat
-		joint.add_child(forearm_armor)
 		arm_pivots.append(pivot)
 		arm_elbows.append(joint)
 	else:
-		var knee_pad := MeshInstance3D.new()
-		knee_pad.name = label + "KneePad"
-		var pad_shape := SphereMesh.new()
-		pad_shape.radius = radius * 1.4
-		pad_shape.height = radius * 1.45
-		knee_pad.mesh = pad_shape
-		knee_pad.position = Vector3(0, 0.0, -radius * 0.72)
-		knee_pad.material_override = mat
-		joint.add_child(knee_pad)
 		var foot := Node3D.new()
 		foot.name = label + "Ankle"
 		foot.position.y = -lower_length
 		joint.add_child(foot)
 		var shoe := MeshInstance3D.new()
 		shoe.name = label + "Shoe"
-		var shoe_mesh := BoxMesh.new()
-		shoe_mesh.size = Vector3(0.22, 0.13, 0.35)
+		var shoe_mesh := CapsuleMesh.new()
+		shoe_mesh.radius = radius * 1.18
+		shoe_mesh.height = radius * 3.8
 		shoe.mesh = shoe_mesh
-		shoe.position = Vector3(0, -0.02, -0.105)
+		shoe.rotation.x = PI / 2.0
+		shoe.position = Vector3(0, -0.025, -0.09)
 		shoe.material_override = mat
 		foot.add_child(shoe)
-		var sole := MeshInstance3D.new()
-		sole.name = label + "Sole"
-		var sole_mesh := BoxMesh.new()
-		sole_mesh.size = Vector3(0.225, 0.035, 0.36)
-		sole.mesh = sole_mesh
-		sole.position = Vector3(0, -0.075, -0.105)
-		sole.material_override = _material(Color(0.018, 0.022, 0.03), 0.62)
-		foot.add_child(sole)
-		var shin_guard := MeshInstance3D.new()
-		shin_guard.name = label + "ShinGuard"
-		var shin_box := BoxMesh.new()
-		shin_box.size = Vector3(radius * 2.05, lower_length * 0.42, radius * 0.58)
-		shin_guard.mesh = shin_box
-		shin_guard.position = Vector3(0, -lower_length * 0.52, -radius * 0.72)
-		shin_guard.material_override = mat
-		joint.add_child(shin_guard)
 		leg_pivots.append(pivot)
 		leg_knees.append(joint)
 		leg_feet.append(foot)
+
 
 func _add_box(label: String, pos: Vector3, size_value: Vector3, mat: Material) -> void:
 	var node := MeshInstance3D.new()

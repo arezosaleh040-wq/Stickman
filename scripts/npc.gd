@@ -233,201 +233,99 @@ func _choose_destination() -> void:
 	wait_time = randf_range(0.25, 0.8)
 
 func _build_appearance() -> void:
-	var outfit_colors := [Color(0.12,0.36,0.62), Color(0.56,0.22,0.16), Color(0.18,0.43,0.31), Color(0.42,0.30,0.52), Color(0.68,0.48,0.19), Color(0.12,0.42,0.44)]
-	var skin_colors := [Color(0.78,0.64,0.52), Color(0.58,0.40,0.30), Color(0.91,0.75,0.61), Color(0.68,0.52,0.43)]
-	var outfit := StandardMaterial3D.new()
-	outfit.albedo_color = outfit_colors[randi_range(0, outfit_colors.size() - 1)]
-	outfit.roughness = 0.76
-	var trousers := StandardMaterial3D.new()
-	trousers.albedo_color = [Color(0.075,0.09,0.12), Color(0.13,0.16,0.19), Color(0.22,0.18,0.14)][randi_range(0, 2)]
-	trousers.roughness = 0.90
-	var skin := StandardMaterial3D.new()
-	skin.albedo_color = skin_colors[randi_range(0, skin_colors.size() - 1)]
-	skin.roughness = 0.70
-	var shoes := StandardMaterial3D.new()
-	shoes.albedo_color = [Color(0.035,0.04,0.05), Color(0.14,0.15,0.16), Color(0.28,0.22,0.16)][randi_range(0, 2)]
-	shoes.roughness = 0.82
-	var trim := StandardMaterial3D.new()
-	trim.albedo_color = Color(0.72, 0.68, 0.56)
-	trim.metallic = 0.35
-	trim.roughness = 0.40
-	var hair_material := StandardMaterial3D.new()
-	hair_material.albedo_color = [Color(0.075,0.055,0.045), Color(0.22,0.13,0.07), Color(0.42,0.31,0.20), Color(0.10,0.12,0.15)][randi_range(0, 3)]
-	hair_material.roughness = 0.92
-	var eye_white := StandardMaterial3D.new()
-	eye_white.albedo_color = Color(0.92, 0.91, 0.85)
-	eye_white.roughness = 0.55
-	var pupil_material := StandardMaterial3D.new()
-	pupil_material.albedo_color = Color(0.025, 0.035, 0.045)
-	pupil_material.roughness = 0.42
-
-	body_mesh = MeshInstance3D.new()
-	body_mesh.name = "Torso"
-	var torso := CapsuleMesh.new()
-	torso.radius = 0.24
-	torso.height = 0.88
-	body_mesh.mesh = torso
-	body_mesh.position.y = 1.05
-	body_mesh.material_override = outfit
-	add_child(body_mesh)
-
-	# Layered collar, jacket seams, buttons and waist belt.
-	var collar := MeshInstance3D.new()
-	var collar_mesh := BoxMesh.new()
-	collar_mesh.size = Vector3(0.34, 0.10, 0.30)
-	collar.mesh = collar_mesh
-	collar.position = Vector3(0, 1.48, -0.025)
-	collar.material_override = trim
-	add_child(collar)
-	var jacket_zip := MeshInstance3D.new()
-	var zip_mesh := BoxMesh.new()
-	zip_mesh.size = Vector3(0.035, 0.48, 0.035)
-	jacket_zip.mesh = zip_mesh
-	jacket_zip.position = Vector3(0, 1.10, -0.236)
-	jacket_zip.material_override = trim
-	add_child(jacket_zip)
-	for button_index in range(3):
-		var button := MeshInstance3D.new()
-		var button_mesh := SphereMesh.new()
-		button_mesh.radius = 0.035
-		button_mesh.height = 0.05
-		button.mesh = button_mesh
-		button.position = Vector3(0.08, 1.28 - float(button_index) * 0.15, -0.245)
-		button.material_override = trim
-		add_child(button)
-	var belt := MeshInstance3D.new()
-	var belt_mesh := BoxMesh.new()
-	belt_mesh.size = Vector3(0.43, 0.09, 0.28)
-	belt.mesh = belt_mesh
-	belt.position.y = 0.72
-	belt.material_override = trim
-	add_child(belt)
-
-	var neck := MeshInstance3D.new()
-	var neck_mesh := CylinderMesh.new()
-	neck_mesh.top_radius = 0.085
-	neck_mesh.bottom_radius = 0.095
-	neck_mesh.height = 0.18
-	neck.mesh = neck_mesh
-	neck.position.y = 1.56
-	neck.material_override = skin
-	add_child(neck)
-
+	# Smooth stickman residents with varied colors; no hats, square armor or backpacks.
+	var colors := [Color(0.08,0.34,0.82), Color(0.82,0.12,0.10), Color(0.10,0.52,0.27), Color(0.46,0.18,0.68), Color(0.88,0.48,0.08), Color(0.02,0.55,0.62)]
+	var chosen: Color = colors[randi_range(0, colors.size() - 1)]
+	var body_mat := StandardMaterial3D.new()
+	body_mat.albedo_color = chosen.darkened(0.42)
+	body_mat.roughness = 0.38
+	var trim_mat := StandardMaterial3D.new()
+	trim_mat.albedo_color = chosen
+	trim_mat.roughness = 0.32
+	var head_mat := StandardMaterial3D.new()
+	head_mat.albedo_color = Color(0.018, 0.022, 0.03)
+	head_mat.roughness = 0.32
 	var head := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.205
-	sphere.height = 0.42
-	head.mesh = sphere
-	head.position.y = 1.78
-	head.material_override = skin
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.205
+	head_mesh.height = 0.42
+	head.mesh = head_mesh
+	head.position.y = 1.72
+	head.material_override = head_mat
 	add_child(head)
-
-	var hair := MeshInstance3D.new()
-	var hair_mesh := SphereMesh.new()
-	hair_mesh.radius = 0.212
-	hair_mesh.height = 0.25
-	hair.mesh = hair_mesh
-	hair.position = Vector3(0, 1.91, 0.015)
-	hair.material_override = hair_material
-	add_child(hair)
-	# Eyes and brows face the character's forward direction (-Z).
-	for side in [-1.0, 1.0]:
-		var eye := MeshInstance3D.new()
-		var eye_mesh := SphereMesh.new()
-		eye_mesh.radius = 0.034
-		eye_mesh.height = 0.055
-		eye.mesh = eye_mesh
-		eye.position = Vector3(side * 0.078, 1.80, -0.176)
-		eye.material_override = eye_white
-		add_child(eye)
-		var pupil := MeshInstance3D.new()
-		var pupil_mesh := SphereMesh.new()
-		pupil_mesh.radius = 0.018
-		pupil_mesh.height = 0.03
-		pupil.mesh = pupil_mesh
-		pupil.position = Vector3(side * 0.078, 1.80, -0.207)
-		pupil.material_override = pupil_material
-		add_child(pupil)
-		var brow := MeshInstance3D.new()
-		var brow_mesh := BoxMesh.new()
-		brow_mesh.size = Vector3(0.075, 0.018, 0.025)
-		brow.mesh = brow_mesh
-		brow.position = Vector3(side * 0.078, 1.85, -0.19)
-		brow.material_override = hair_material
-		add_child(brow)
-
+	var torso := MeshInstance3D.new()
+	var torso_mesh := CapsuleMesh.new()
+	torso_mesh.radius = 0.115
+	torso_mesh.height = 0.72
+	torso.mesh = torso_mesh
+	torso.position.y = 1.16
+	torso.material_override = body_mat
+	add_child(torso)
+	var neck := MeshInstance3D.new()
+	var neck_mesh := CapsuleMesh.new()
+	neck_mesh.radius = 0.055
+	neck_mesh.height = 0.16
+	neck.mesh = neck_mesh
+	neck.position.y = 1.55
+	neck.material_override = body_mat
+	add_child(neck)
 	for side in [-1.0, 1.0]:
 		var arm_pivot := Node3D.new()
-		arm_pivot.position = Vector3(side * 0.29, 1.38, 0)
+		arm_pivot.position = Vector3(side * 0.15, 1.43, 0)
 		add_child(arm_pivot)
 		var arm := MeshInstance3D.new()
 		var arm_mesh := CapsuleMesh.new()
-		arm_mesh.radius = 0.105
+		arm_mesh.radius = 0.052
 		arm_mesh.height = 0.68
 		arm.mesh = arm_mesh
 		arm.position.y = -0.31
-		arm.material_override = outfit
+		arm.material_override = body_mat
 		arm_pivot.add_child(arm)
-		var cuff := MeshInstance3D.new()
-		var cuff_mesh := CylinderMesh.new()
-		cuff_mesh.top_radius = 0.11
-		cuff_mesh.bottom_radius = 0.11
-		cuff_mesh.height = 0.12
-		cuff.mesh = cuff_mesh
-		cuff.position.y = -0.55
-		cuff.material_override = trim
-		arm_pivot.add_child(cuff)
 		var hand := MeshInstance3D.new()
 		var hand_mesh := SphereMesh.new()
-		hand_mesh.radius = 0.105
-		hand_mesh.height = 0.20
+		hand_mesh.radius = 0.06
+		hand_mesh.height = 0.12
 		hand.mesh = hand_mesh
-		hand.position.y = -0.67
-		hand.material_override = skin
+		hand.position.y = -0.64
+		hand.material_override = body_mat
 		arm_pivot.add_child(hand)
 		arm_pivots.append(arm_pivot)
-
 	for side in [-1.0, 1.0]:
 		var leg_pivot := Node3D.new()
-		leg_pivot.position = Vector3(side * 0.13, 0.68, 0)
+		leg_pivot.position = Vector3(side * 0.085, 0.70, 0)
 		add_child(leg_pivot)
 		var leg := MeshInstance3D.new()
 		var leg_mesh := CapsuleMesh.new()
-		leg_mesh.radius = 0.12
-		leg_mesh.height = 0.72
+		leg_mesh.radius = 0.064
+		leg_mesh.height = 0.82
 		leg.mesh = leg_mesh
-		leg.position.y = -0.31
-		leg.material_override = trousers
+		leg.position.y = -0.37
+		leg.material_override = body_mat
 		leg_pivot.add_child(leg)
-		var shoe := MeshInstance3D.new()
-		var shoe_mesh := BoxMesh.new()
-		shoe_mesh.size = Vector3(0.23, 0.13, 0.34)
-		shoe.mesh = shoe_mesh
-		shoe.position = Vector3(0, -0.67, -0.07)
-		shoe.material_override = shoes
-		leg_pivot.add_child(shoe)
-		var sole := MeshInstance3D.new()
-		var sole_mesh := BoxMesh.new()
-		sole_mesh.size = Vector3(0.235, 0.035, 0.35)
-		sole.mesh = sole_mesh
-		sole.position = Vector3(0, -0.735, -0.07)
-		sole.material_override = trim
-		leg_pivot.add_child(sole)
+		var foot := MeshInstance3D.new()
+		var foot_mesh := CapsuleMesh.new()
+		foot_mesh.radius = 0.07
+		foot_mesh.height = 0.25
+		foot.mesh = foot_mesh
+		foot.rotation.x = PI / 2.0
+		foot.position = Vector3(0, -0.77, -0.07)
+		foot.material_override = trim_mat
+		leg_pivot.add_child(foot)
 		leg_pivots.append(leg_pivot)
-
-	if randf() < 0.38:
-		var backpack := MeshInstance3D.new()
-		var pack_mesh := BoxMesh.new()
-		pack_mesh.size = Vector3(0.38, 0.48, 0.22)
-		backpack.mesh = pack_mesh
-		backpack.position = Vector3(0, 1.15, 0.27)
-		backpack.material_override = trousers
-		add_child(backpack)
-
+	var chest_mark := MeshInstance3D.new()
+	var mark_mesh := CapsuleMesh.new()
+	mark_mesh.radius = 0.018
+	mark_mesh.height = 0.20
+	chest_mark.mesh = mark_mesh
+	chest_mark.position = Vector3(0, 1.22, -0.11)
+	chest_mark.rotation.z = PI / 2.0
+	chest_mark.material_override = trim_mat
+	add_child(chest_mark)
 	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.3
-	capsule.height = 1.85
+	capsule.radius = 0.23
+	capsule.height = 1.9
 	collision.shape = capsule
-	collision.position.y = 0.92
+	collision.position.y = 0.95
 	add_child(collision)
+
