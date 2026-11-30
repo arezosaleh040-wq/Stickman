@@ -65,9 +65,9 @@ var inventory_hotbar_buttons: Array[Button] = []
 var storage_buttons: Array[Button] = []
 
 func _ready() -> void:
-	floor_snap_length = 0.22
+	floor_snap_length = 0.38
 	safe_margin = 0.01
-	max_slides = 6
+	max_slides = 8
 	add_to_group("player")
 	_add_input_actions()
 	_build_character()
