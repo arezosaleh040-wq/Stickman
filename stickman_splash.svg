@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="720" viewBox="0 0 480 720">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ffbd45"/><stop offset=".46" stop-color="#ef702c"/><stop offset="1" stop-color="#111a2b"/></linearGradient>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#aa8266"/><stop offset="1" stop-color="#222b39"/></linearGradient>
+ <linearGradient id="neon"><stop stop-color="#1ceaff"/><stop offset="1" stop-color="#075dff"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fffbd2"/><stop offset="1" stop-color="#ffd04a"/></radialGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="480" height="720" fill="#070d1b"/>
+<rect y="55" width="480" height="500" fill="url(#sky)"/>
+<circle cx="375" cy="155" r="40" fill="url(#sun)"/>
+<path d="M0 285h32v-76h35v76h27v-105h43v105h34v-66h38v66h30v-125h40v125h35v-80h39v80h28v-110h40v110h19v270H0z" fill="#263044" opacity=".85"/>
+<path d="M0 300h480v255H0z" fill="url(#floor)"/>
+<path d="M0 345H480M0 425H480M0 510H480" stroke="#ffcf9c" stroke-width="3" opacity=".3"/>
+<path d="M240 300L52 555M240 300L438 555" stroke="#ffcf9c" stroke-width="3" opacity=".25"/>
+<g filter="url(#glow)" stroke="url(#neon)" stroke-width="9" fill="none" stroke-linecap="round">
+ <path d="M216 374L174 504M264 374L305 504M211 321L169 408M269 321L311 408"/>
+ <path d="M198 503l-8 17 20 2M302 503l8 17-20 2"/>
+</g>
+<g fill="#03070d" stroke="#03070d" stroke-linejoin="round">
+ <circle cx="240" cy="210" r="49"/>
+ <path d="M204 258Q240 243 276 258L292 375Q240 391 188 375Z"/>
+ <path d="M198 272L163 350L143 405Q138 420 151 425Q164 429 171 413L214 344Z"/>
+ <path d="M282 272L317 350L337 405Q342 420 329 425Q316 429 309 413L266 344Z"/>
+ <path d="M205 370L185 459L171 522Q168 541 186 545Q204 548 211 528L240 462L256 389Z"/>
+ <path d="M255 389L272 462L297 528Q304 548 322 541Q339 535 329 516L307 454L275 370Z"/>
+</g>
+<g filter="url(#glow)" stroke="#12dfff" stroke-width="7" fill="none"><path d="M206 324h68M177 521l-7 13M303 521l8 13"/></g>
+<g transform="rotate(34 240 300)">
+ <rect x="231" y="112" width="18" height="250" rx="5" fill="#111d31" stroke="#62eaff" stroke-width="4"/>
+ <path d="M240 90l-12 24h24z" fill="#e2fbff"/>
+ <path d="M224 332h32v13h-32z" fill="#a5bbd1" stroke="#18324d" stroke-width="3"/>
+ <path d="M240 345v42" stroke="#071322" stroke-width="12" stroke-linecap="round"/>
+</g>
+<rect x="0" y="555" width="480" height="165" fill="#070d1b"/>
+<path d="M125 594h230" stroke="#10dfff" stroke-width="5" stroke-linecap="round" filter="url(#glow)"/>
+<text x="240" y="666" text-anchor="middle" font-family="Arial,sans-serif" font-size="54" font-weight="900" letter-spacing="2" fill="#f3fbff" stroke="#087cff" stroke-width="2" paint-order="stroke">STICKMAN</text>
+</svg>
