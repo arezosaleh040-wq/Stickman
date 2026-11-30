@@ -2235,14 +2235,37 @@ func _create_interior_furniture(center: Vector3) -> void:
 	_add_room_box("StudyMonitor", center + Vector3(1.7, 5.05, -4.0), Vector3(1.25, 0.85, 0.12), _mat(Color(0.025, 0.045, 0.065), 0.18))
 
 func _add_room_box(label: String, pos: Vector3, dimensions: Vector3, material: Material) -> void:
-	var furniture := MeshInstance3D.new()
-	furniture.name = label
+	var solid_labels := [
+		"LivingSofaBase", "LivingSofaBack", "LivingSofaArmLeft", "LivingSofaArmRight",
+		"CoffeeTableTop", "TVConsole", "TelevisionScreen",
+		"KitchenLowerCabinetsBack", "KitchenLowerCabinetsSide", "KitchenIslandBase", "KitchenFridge",
+		"DiningTableTop", "DiningChairSeat", "DiningChairBack",
+		"MainBedBase", "SecondBedBase", "BedroomWardrobe", "StudyDesk"
+	]
 	var box := BoxMesh.new()
 	box.size = dimensions
-	furniture.mesh = box
-	furniture.position = pos
-	furniture.material_override = material
-	add_child(furniture)
+	if label in solid_labels:
+		var furniture_body := StaticBody3D.new()
+		furniture_body.name = label + "Collision"
+		furniture_body.position = pos
+		add_child(furniture_body)
+		var furniture_mesh := MeshInstance3D.new()
+		furniture_mesh.name = label
+		furniture_mesh.mesh = box
+		furniture_mesh.material_override = material
+		furniture_body.add_child(furniture_mesh)
+		var furniture_collision := CollisionShape3D.new()
+		var furniture_shape := BoxShape3D.new()
+		furniture_shape.size = dimensions
+		furniture_collision.shape = furniture_shape
+		furniture_body.add_child(furniture_collision)
+	else:
+		var furniture := MeshInstance3D.new()
+		furniture.name = label
+		furniture.mesh = box
+		furniture.position = pos
+		furniture.material_override = material
+		add_child(furniture)
 
 
 func _add_parent_box(parent: Node3D, label: String, local_position: Vector3, dimensions: Vector3, material: Material) -> MeshInstance3D:
