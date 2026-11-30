@@ -1691,7 +1691,7 @@ func _create_sample_interior() -> void:
 	# Ground floor and its collision.
 	var floor_body := StaticBody3D.new()
 	floor_body.name = "PlayerHomeGroundFloor"
-	floor_body.position = room_center + Vector3(0, -0.22, 0)
+	floor_body.position = room_center + Vector3(0, -0.16, 0)
 	add_child(floor_body)
 	var floor_mesh := MeshInstance3D.new()
 	var floor_box := BoxMesh.new()
@@ -1719,12 +1719,17 @@ func _create_sample_interior() -> void:
 	_add_home_platform(room_center, Vector3(6.65, 3.76, -2.1), Vector3(5.7, 0.36, 3.25), floor_material, "UpperStairLanding")
 	_add_home_wall(room_center, Vector3(0.0, 5.42, -5.5), Vector3(0.18, 3.0, 5.7), interior_wall, "UpperBedroomPartition")
 	_add_home_wall(room_center, Vector3(4.0, 5.42, -5.5), Vector3(0.18, 3.0, 5.7), interior_wall, "UpperRoomDivider")
+	_add_home_wall(room_center, Vector3(-8.9, 5.42, -4.8), Vector3(0.18, 3.0, 6.0), interior_wall, "UpperWestBedroomSideWall")
+	_add_home_wall(room_center, Vector3(8.9, 5.42, -4.8), Vector3(0.18, 3.0, 6.0), interior_wall, "UpperEastBedroomSideWall")
+	_add_home_wall(room_center, Vector3(-2.2, 5.42, -2.35), Vector3(5.4, 3.0, 0.18), interior_wall, "UpperLandingBackWall")
+	_add_home_wall(room_center, Vector3(7.9, 5.42, -2.35), Vector3(3.8, 3.0, 0.18), interior_wall, "UpperLandingEastWall")
 
-	# Stair treads with individual collision, so the upper floor is reachable.
+	# Smooth, continuous stair ramp: decorative treads have no collision so
+	# the player never catches on 31 cm step edges while walking upstairs.
 	for step_index in range(12):
 		var step_top := float(step_index + 1) * 0.31
 		var step_z := 6.75 - (float(step_index) + 0.5) * 0.68
-		var stair_step := StaticBody3D.new()
+		var stair_step := Node3D.new()
 		stair_step.name = "HomeStair_%02d" % step_index
 		stair_step.position = room_center + Vector3(6.65, step_top - 0.155, step_z)
 		add_child(stair_step)
@@ -1734,11 +1739,34 @@ func _create_sample_interior() -> void:
 		tread.mesh = tread_box
 		tread.material_override = trim_material
 		stair_step.add_child(tread)
-		var tread_collision := CollisionShape3D.new()
-		var tread_shape := BoxShape3D.new()
-		tread_shape.size = tread_box.size
-		tread_collision.shape = tread_shape
-		stair_step.add_child(tread_collision)
+
+	var stair_ramp := StaticBody3D.new()
+	stair_ramp.name = "HomeStairContinuousWalkableRamp"
+	stair_ramp.position = room_center + Vector3(6.65, 1.96, 2.67)
+	stair_ramp.rotation.x = atan2(3.76, 8.16)
+	add_child(stair_ramp)
+	var ramp_mesh := MeshInstance3D.new()
+	var ramp_box := BoxMesh.new()
+	ramp_box.size = Vector3(2.12, 0.18, 8.99)
+	ramp_mesh.mesh = ramp_box
+	ramp_mesh.material_override = _mat(Color(0.20, 0.23, 0.27), 0.88)
+	stair_ramp.add_child(ramp_mesh)
+	var ramp_collision := CollisionShape3D.new()
+	var ramp_shape := BoxShape3D.new()
+	ramp_shape.size = ramp_box.size
+	ramp_collision.shape = ramp_shape
+	stair_ramp.add_child(ramp_collision)
+
+	# Solid guard rails on both sides of the stair opening.
+	for side in [-1.0, 1.0]:
+		var stair_rail := MeshInstance3D.new()
+		var rail_box := BoxMesh.new()
+		rail_box.size = Vector3(0.14, 0.16, 8.7)
+		stair_rail.mesh = rail_box
+		stair_rail.position = room_center + Vector3(6.65 + side * 1.18, 2.18, 2.67)
+		stair_rail.rotation.x = atan2(3.76, 8.16)
+		stair_rail.material_override = trim_material
+		add_child(stair_rail)
 
 	# Roof / ceiling, front glazing, and warm interior lighting.
 	var roof := MeshInstance3D.new()
@@ -1754,6 +1782,21 @@ func _create_sample_interior() -> void:
 			_add_room_box("HomeWindowGlass", room_center + Vector3(window_x, floor_y, 8.55), Vector3(1.78, 1.35, 0.045), _mat(Color(0.075, 0.22, 0.31), 0.12))
 	for light_pos in [Vector3(-5.0, 6.95, -5.0), Vector3(0.0, 6.95, 1.0), Vector3(-5.0, 2.95, 1.5)]:
 		_add_room_box("WarmCeilingLight", room_center + light_pos, Vector3(1.05, 0.08, 0.42), _glow_material(Color(1.0, 0.73, 0.42)))
+	# Actual omni lights illuminate both floors; emissive meshes alone do not light the room.
+	for light_data in [
+		{"pos": Vector3(-5.0, 5.9, -5.0), "energy": 1.35, "range": 11.0},
+		{"pos": Vector3(0.0, 5.9, 1.0), "energy": 1.15, "range": 10.0},
+		{"pos": Vector3(-5.0, 2.35, 1.5), "energy": 1.45, "range": 12.0},
+		{"pos": Vector3(5.5, 2.35, 4.0), "energy": 0.9, "range": 8.0}
+	]:
+		var room_light := OmniLight3D.new()
+		room_light.name = "HomeInteriorLight"
+		room_light.position = room_center + light_data["pos"]
+		room_light.light_color = Color(1.0, 0.79, 0.60)
+		room_light.light_energy = float(light_data["energy"])
+		room_light.omni_range = float(light_data["range"])
+		room_light.shadow_enabled = false
+		add_child(room_light)
 
 	_create_interior_furniture(room_center)
 	_create_storage_chest(room_center)
@@ -2387,8 +2430,8 @@ func _create_home_interior_finish(center: Vector3) -> void:
 	var wall_art := _mat(Color(0.62, 0.43, 0.26), 0.78)
 
 	# Rugs and skirting make the large rooms feel furnished rather than like a greybox.
-	_add_room_box("LivingRoomFeatureRug", center + Vector3(-3.3, 0.025, 3.0), Vector3(6.2, 0.045, 4.8), rug_blue)
-	_add_room_box("DiningAreaRug", center + Vector3(1.1, 0.03, -1.5), Vector3(4.8, 0.05, 3.2), rug_red)
+	_add_room_box("LivingRoomFeatureRug", center + Vector3(-3.3, 0.085, 3.0), Vector3(6.2, 0.045, 4.8), rug_blue)
+	_add_room_box("DiningAreaRug", center + Vector3(1.1, 0.09, -1.5), Vector3(4.8, 0.05, 3.2), rug_red)
 	_add_room_box("MainBedroomRug", center + Vector3(-5.3, 3.98, -5.8), Vector3(4.8, 0.045, 5.2), rug_red)
 	_add_room_box("SecondBedroomRug", center + Vector3(5.1, 3.98, -5.7), Vector3(4.2, 0.045, 4.8), rug_blue)
 	# Wall art and decorative wall panels.
