@@ -155,8 +155,8 @@ func _process(delta: float) -> void:
 	_animate_skin_preview(delta)
 
 func _create_surface_materials() -> void:
-	terrain_material = _mat(Color(0.36, 0.45, 0.31), 0.98)
-	asphalt_material = _mat(Color(0.23, 0.25, 0.27), 0.98)
+	terrain_material = _noise_material(Color(0.31, 0.40, 0.27), 0.98, 0.17, 4, 512)
+	asphalt_material = _noise_material(Color(0.20, 0.22, 0.24), 0.98, 0.21, 3, 512)
 	bark_material = _noise_material(Color(0.34, 0.20, 0.11), 1.0, 0.19, 4, 256)
 	plaster_material = _noise_material(Color(0.66, 0.57, 0.43), 0.92, 0.085, 4, 512)
 	stone_material = _noise_material(Color(0.43, 0.41, 0.37), 0.94, 0.14, 4, 512)
@@ -199,6 +199,20 @@ func _noise_material(tint: Color, roughness_value: float, frequency: float, octa
 	var material := StandardMaterial3D.new()
 	material.albedo_color = tint
 	material.albedo_texture = texture
+	var normal_noise := noise.duplicate() as FastNoiseLite
+	normal_noise.frequency = frequency * 1.22
+	normal_noise.fractal_octaves = maxi(2, octaves - 1)
+	var normal_texture := NoiseTexture2D.new()
+	normal_texture.noise = normal_noise
+	normal_texture.width = maxi(128, int(resolution / 2))
+	normal_texture.height = maxi(128, int(resolution / 2))
+	normal_texture.seamless = true
+	normal_texture.generate_mipmaps = true
+	normal_texture.as_normal_map = true
+	normal_texture.bump_strength = 0.62
+	material.normal_enabled = true
+	material.normal_texture = normal_texture
+	material.normal_scale = 0.24
 	material.roughness = roughness_value
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	material.uv1_triplanar = true
