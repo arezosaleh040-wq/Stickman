@@ -1078,8 +1078,8 @@ func _open_settings() -> void:
 	settings_panel.visible = true
 
 func _apply_graphics_quality(index: int) -> void:
-	graphics_quality = index
-	match index:
+	graphics_quality = clampi(index, 0, 3)
+	match graphics_quality:
 		0:
 			camera.far = 110.0
 			Engine.max_fps = 30
@@ -1092,16 +1092,31 @@ func _apply_graphics_quality(index: int) -> void:
 		3:
 			camera.far = 360.0
 			Engine.max_fps = 60
+	var viewport := get_viewport()
+	if viewport:
+		viewport.msaa_3d = Viewport.MSAA_DISABLED if graphics_quality == 0 else (Viewport.MSAA_4X if graphics_quality >= 2 else Viewport.MSAA_2X)
+		viewport.anisotropic_filtering_level = 2 if graphics_quality == 0 else (4 if graphics_quality == 1 else 8)
 	for cloud in get_tree().get_nodes_in_group("world_clouds"):
-		cloud.visible = index > 0
+		cloud.visible = graphics_quality > 0
 	for cloud in get_tree().get_nodes_in_group("world_clouds_cinematic"):
-		cloud.visible = index >= 2
+		cloud.visible = graphics_quality >= 2
 	for world_env_node in get_tree().get_nodes_in_group("world_environment"):
 		var env: Environment = world_env_node.environment
-		env.glow_enabled = index >= 2
-		env.glow_intensity = 0.32 if index >= 2 else 0.0
+		env.adjustment_enabled = true
+		env.adjustment_brightness = 1.01 if graphics_quality < 2 else 1.03
+		env.adjustment_contrast = 1.035 if graphics_quality < 2 else 1.08
+		env.adjustment_saturation = 1.04 if graphics_quality == 0 else (1.08 if graphics_quality < 3 else 1.11)
+		env.glow_enabled = graphics_quality >= 2
+		env.glow_intensity = 0.20 if graphics_quality == 2 else (0.27 if graphics_quality == 3 else 0.0)
+		env.glow_strength = 0.68
 	for light in get_tree().get_nodes_in_group("world_sun"):
-		light.directional_shadow_max_distance = 45.0 if index == 0 else (85.0 if index == 1 else 130.0)
+		light.shadow_enabled = graphics_quality > 0
+		light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if graphics_quality == 0 else (DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if graphics_quality < 3 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS)
+		light.directional_shadow_blend_splits = graphics_quality >= 2
+		light.directional_shadow_max_distance = 45.0 if graphics_quality == 0 else (75.0 if graphics_quality == 1 else (112.0 if graphics_quality == 2 else 145.0))
+		light.shadow_bias = 0.035 if graphics_quality < 3 else 0.025
+		light.shadow_normal_bias = 1.6 if graphics_quality < 3 else 1.25
+		light.light_size = 0.025 if graphics_quality < 2 else (0.055 if graphics_quality == 2 else 0.08)
 	_save_player_settings()
 
 func _apply_touch_button_scale() -> void:
