@@ -5,6 +5,9 @@ const PLAYER_HOME_CENTER := Vector3(-40.0, 0.0, 40.0)
 const INTERACTABLE_SCRIPT = preload("res://scripts/interactable.gd")
 var day_clock := 0.22
 var sun: DirectionalLight3D
+var world_sky_material: ProceduralSkyMaterial
+var world_environment_resource: Environment
+var building_facade_materials: Array[StandardMaterial3D] = []
 var clock_label: Label
 var cloud_layers: Array[Node3D] = []
 var wind_trees: Array[Node3D] = []
@@ -127,10 +130,24 @@ func _process(delta: float) -> void:
 		var flap := sin(wind_time * 10.5 + phase * 2.0) * 0.62
 		(bird_data["left_wing"] as Node3D).rotation.z = -flap
 		(bird_data["right_wing"] as Node3D).rotation.z = flap
+	var angle := day_clock * TAU
+	var daylight := clampf(sin(angle) * 0.5 + 0.5, 0.0, 1.0)
+	var golden_hour := 1.0 - clampf(abs(daylight - 0.5) * 3.2, 0.0, 1.0)
 	if sun:
-		var angle := day_clock * TAU
 		sun.rotation_degrees.x = -rad_to_deg(angle) + 90.0
-		sun.light_energy = lerpf(0.12, 1.25, clampf(sin(angle) * 0.5 + 0.5, 0.0, 1.0))
+		sun.light_energy = lerpf(0.12, 1.30, daylight)
+		sun.light_color = Color(0.50, 0.61, 0.82).lerp(Color(1.0, 0.94, 0.84), daylight).lerp(Color(1.0, 0.60, 0.38), golden_hour * 0.36)
+	if world_sky_material:
+		world_sky_material.sky_top_color = Color(0.012, 0.024, 0.065).lerp(Color(0.18, 0.40, 0.68), daylight)
+		var horizon := Color(0.075, 0.095, 0.16).lerp(Color(0.69, 0.79, 0.88), daylight)
+		world_sky_material.sky_horizon_color = horizon.lerp(Color(0.96, 0.50, 0.31), golden_hour * 0.42)
+		world_sky_material.ground_bottom_color = Color(0.018, 0.023, 0.040).lerp(Color(0.13, 0.16, 0.18), daylight)
+		world_sky_material.ground_horizon_color = Color(0.045, 0.060, 0.10).lerp(Color(0.36, 0.40, 0.43), daylight)
+	if world_environment_resource:
+		world_environment_resource.ambient_light_color = Color(0.15, 0.19, 0.31).lerp(Color(0.66, 0.73, 0.84), daylight)
+		world_environment_resource.ambient_light_energy = lerpf(0.30, 0.78, daylight)
+		world_environment_resource.fog_light_color = Color(0.13, 0.17, 0.28).lerp(Color(0.65, 0.73, 0.82), daylight)
+		world_environment_resource.fog_density = lerpf(0.00135, 0.00072, daylight)
 	if clock_label:
 		var hour := int(day_clock * 24.0)
 		clock_label.text = "WORLD TIME  %02d:%02d" % [hour, int(fposmod(day_clock * 1440.0, 60.0))]
@@ -143,6 +160,9 @@ func _create_surface_materials() -> void:
 	bark_material = _noise_material(Color(0.34, 0.20, 0.11), 1.0, 0.19, 4, 256)
 	plaster_material = _noise_material(Color(0.66, 0.57, 0.43), 0.92, 0.085, 4, 512)
 	stone_material = _noise_material(Color(0.43, 0.41, 0.37), 0.94, 0.14, 4, 512)
+	building_facade_materials.clear()
+	for facade_tint in [Color(0.69, 0.61, 0.49), Color(0.56, 0.59, 0.59), Color(0.73, 0.69, 0.60), Color(0.50, 0.45, 0.39)]:
+		building_facade_materials.append(_noise_material(facade_tint, 0.90, 0.095, 4, 384))
 	leaf_shader = Shader.new()
 	leaf_shader.code = """
 shader_type spatial;
@@ -180,8 +200,10 @@ func _noise_material(tint: Color, roughness_value: float, frequency: float, octa
 	material.albedo_color = tint
 	material.albedo_texture = texture
 	material.roughness = roughness_value
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	material.uv1_triplanar = true
-	material.uv1_scale = Vector3(1.8, 1.8, 1.8)
+	material.uv1_triplanar_sharpness = 1.35
+	material.uv1_scale = Vector3(2.35, 2.35, 2.35)
 	return material
 
 func _leaf_material(tint: Color, phase: float, strength: float) -> ShaderMaterial:
@@ -195,6 +217,7 @@ func _leaf_material(tint: Color, phase: float, strength: float) -> ShaderMateria
 func _create_environment() -> void:
 	var world_env := WorldEnvironment.new()
 	var environment := Environment.new()
+	world_environment_resource = environment
 	environment.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
@@ -202,19 +225,24 @@ func _create_environment() -> void:
 	sky_material.sky_horizon_color = Color(0.82, 0.49, 0.31)
 	sky_material.ground_bottom_color = Color(0.12, 0.13, 0.16)
 	sky_material.ground_horizon_color = Color(0.36, 0.32, 0.29)
+	world_sky_material = sky_material
 	sky.sky_material = sky_material
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.68, 0.75, 0.92)
-	environment.ambient_light_energy = 0.62
+	environment.ambient_light_energy = 0.72
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.adjustment_enabled = true
+	environment.adjustment_brightness = 1.02
+	environment.adjustment_contrast = 1.08
+	environment.adjustment_saturation = 1.10
 	environment.glow_enabled = true
-	environment.glow_intensity = 0.32
-	environment.glow_strength = 0.72
+	environment.glow_intensity = 0.28
+	environment.glow_strength = 0.68
 	environment.fog_enabled = true
-	environment.fog_light_color = Color(0.55, 0.64, 0.78)
-	environment.fog_density = 0.0014
-	environment.fog_sky_affect = 0.28
+	environment.fog_light_color = Color(0.58, 0.68, 0.80)
+	environment.fog_density = 0.0009
+	environment.fog_sky_affect = 0.32
 	world_env.environment = environment
 	world_env.add_to_group("world_environment")
 	add_child(world_env)
@@ -222,9 +250,15 @@ func _create_environment() -> void:
 	sun.name = "DynamicSun"
 	sun.add_to_group("world_sun")
 	sun.rotation_degrees = Vector3(-38, -28, 0)
-	sun.light_energy = 1.25
+	sun.light_energy = 1.30
+	sun.light_color = Color(1.0, 0.91, 0.78)
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 65.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_blend_splits = true
+	sun.directional_shadow_max_distance = 110.0
+	sun.shadow_bias = 0.035
+	sun.shadow_normal_bias = 1.6
+	sun.light_size = 0.08
 	add_child(sun)
 
 
@@ -1181,7 +1215,8 @@ func _create_town() -> void:
 			var box_mesh := BoxMesh.new()
 			box_mesh.size = Vector3(width, height, depth)
 			facade.mesh = box_mesh
-			facade.material_override = plaster_material
+			var facade_index := abs(x * 13 + z * 7) % building_facade_materials.size()
+			facade.material_override = building_facade_materials[facade_index] if not building_facade_materials.is_empty() else plaster_material
 			building.add_child(facade)
 			var roof := MeshInstance3D.new()
 			var roof_mesh := BoxMesh.new()
@@ -2956,6 +2991,18 @@ func _create_parked_car(parent: Node3D, local_position: Vector3, paint_color: Co
 	_add_car_box(car, "ParkedCarFrontGlass", Vector3(1.38, 0.45, 0.08), Vector3(0, 1.52, -0.88), glass)
 	_add_car_box(car, "ParkedCarRearGlass", Vector3(1.34, 0.42, 0.08), Vector3(0, 1.52, 0.98), glass)
 	_add_car_box(car, "ParkedCarFrontBumper", Vector3(2.0, 0.18, 0.14), Vector3(0, 0.64, -1.88), chrome)
+	_add_car_box(car, "ParkedCarRearBumper", Vector3(2.0, 0.17, 0.14), Vector3(0, 0.64, 1.88), chrome)
+	_add_car_box(car, "ParkedCarGrille", Vector3(0.62, 0.20, 0.045), Vector3(0, 0.99, -1.84), rubber)
+	_add_car_box(car, "ParkedCarFrontLampLeft", Vector3(0.38, 0.14, 0.055), Vector3(-0.67, 1.02, -1.84), _glow_material(Color(1.0, 0.83, 0.56)))
+	_add_car_box(car, "ParkedCarFrontLampRight", Vector3(0.38, 0.14, 0.055), Vector3(0.67, 1.02, -1.84), _glow_material(Color(1.0, 0.83, 0.56)))
+	_add_car_box(car, "ParkedCarTailLampLeft", Vector3(0.32, 0.16, 0.055), Vector3(-0.70, 1.02, 1.84), _glow_material(Color(0.82, 0.025, 0.02)))
+	_add_car_box(car, "ParkedCarTailLampRight", Vector3(0.32, 0.16, 0.055), Vector3(0.70, 1.02, 1.84), _glow_material(Color(0.82, 0.025, 0.02)))
+	for side in [-1.0, 1.0]:
+		_add_car_box(car, "ParkedCarSideGlassFront", Vector3(0.055, 0.40, 0.72), Vector3(side * 0.80, 1.50, -0.43), glass)
+		_add_car_box(car, "ParkedCarSideGlassRear", Vector3(0.055, 0.39, 0.62), Vector3(side * 0.80, 1.50, 0.52), glass)
+		_add_car_box(car, "ParkedCarMirror", Vector3(0.17, 0.14, 0.22), Vector3(side * 1.02, 1.42, -0.67), chrome)
+		_add_car_box(car, "ParkedCarDoorHandleFront", Vector3(0.045, 0.055, 0.25), Vector3(side * 1.01, 1.04, -0.40), chrome)
+		_add_car_box(car, "ParkedCarDoorHandleRear", Vector3(0.045, 0.055, 0.23), Vector3(side * 1.01, 1.04, 0.52), chrome)
 	for side in [-1.0, 1.0]:
 		for axle in [-1.0, 1.0]:
 			var wheel := MeshInstance3D.new()
