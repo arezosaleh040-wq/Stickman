@@ -21,6 +21,16 @@ The goal is to evolve the existing Stickman project, not replace it with a separ
 - [x] Give town residents more varied skin, hair, clothing and footwear, with face details and optional backpacks.
 - [x] Preserve the two existing pedestrian overpasses and the existing circular roundabout.
 
+## Graphics overhaul — first implemented pass
+
+- [x] Add a live day-cycle color grade: sky, horizon, ground bounce, ambient light, fog and sun tint respond to the in-game clock.
+- [x] Improve filmic color grading and tune the glow/fog balance for a cleaner cinematic image.
+- [x] Add procedural normal maps to noise-based surfaces so terrain, roads, stone, bark and facade finishes respond to light with surface relief rather than flat color alone.
+- [x] Enable anisotropic filtering for sharper ground and architectural textures at glancing camera angles.
+- [x] Add a shared palette of varied facade finishes so the city does not read as one repeated wall color.
+- [x] Extend parked-car detailing with lamps, grille, side glass, mirrors, handles and rear bumper.
+- [x] Expand Low / Medium / High / Cinematic profiles with adjustable MSAA, anisotropic filtering, glow and directional-shadow quality.
+
 ## Existing systems retained
 
 - First-person / third-person camera switching.
@@ -34,6 +44,7 @@ The goal is to evolve the existing Stickman project, not replace it with a separ
 ## Known limits / next production work
 
 - The house, city facades, park and cars are built from procedural Godot meshes and materials. The house now has a more finished modern-villa presentation, but it is still not a photorealistic authored asset.
+- This pass improves the existing procedural art and lighting; it does not yet replace the player/NPC/vehicle meshes with professionally authored, rigged, high-resolution PBR assets. That is the next major visual step.
 - The mobile project remains on Godot's GL Compatibility renderer for broad Android support; it does not run Unreal Engine 5 rendering.
 - The two pedestrian bridges and existing roundabout were retained; the older roundabout already had no colored cube props.
 - Verify the house's stair traversal, door clearance, NPC/vehicle paths and performance on the actual Android phone during hands-on playtesting.
