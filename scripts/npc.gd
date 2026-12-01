@@ -233,26 +233,63 @@ func _choose_destination() -> void:
 	wait_time = randf_range(0.25, 0.8)
 
 func _build_appearance() -> void:
-	# Smooth stickman residents with varied colors; no hats, square armor or backpacks.
-	var colors := [Color(0.08,0.34,0.82), Color(0.82,0.12,0.10), Color(0.10,0.52,0.27), Color(0.46,0.18,0.68), Color(0.88,0.48,0.08), Color(0.02,0.55,0.62)]
+	# Smooth, individually varied residents with skin, hair, clothing and readable faces.
+	var colors := [Color(0.12,0.30,0.58), Color(0.62,0.13,0.10), Color(0.12,0.39,0.24), Color(0.34,0.20,0.48), Color(0.65,0.37,0.12), Color(0.06,0.40,0.46), Color(0.34,0.38,0.42)]
 	var chosen: Color = colors[randi_range(0, colors.size() - 1)]
+	var skin_tones := [Color(0.96,0.78,0.62), Color(0.78,0.55,0.39), Color(0.56,0.34,0.22), Color(0.34,0.21,0.15), Color(0.88,0.68,0.50)]
+	var skin_mat := StandardMaterial3D.new()
+	skin_mat.albedo_color = skin_tones[randi_range(0, skin_tones.size() - 1)]
+	skin_mat.roughness = 0.72
 	var body_mat := StandardMaterial3D.new()
-	body_mat.albedo_color = chosen.darkened(0.42)
-	body_mat.roughness = 0.38
+	body_mat.albedo_color = chosen.darkened(0.28)
+	body_mat.roughness = 0.66
 	var trim_mat := StandardMaterial3D.new()
-	trim_mat.albedo_color = chosen
-	trim_mat.roughness = 0.32
-	var head_mat := StandardMaterial3D.new()
-	head_mat.albedo_color = Color(0.018, 0.022, 0.03)
-	head_mat.roughness = 0.32
+	trim_mat.albedo_color = chosen.lightened(0.14)
+	trim_mat.roughness = 0.54
+	var hair_mat := StandardMaterial3D.new()
+	var hair_tones := [Color(0.035,0.025,0.022), Color(0.12,0.065,0.035), Color(0.24,0.16,0.09), Color(0.28,0.27,0.24)]
+	hair_mat.albedo_color = hair_tones[randi_range(0, hair_tones.size() - 1)]
+	hair_mat.roughness = 0.82
+	var face_detail_mat := StandardMaterial3D.new()
+	face_detail_mat.albedo_color = Color(0.035,0.027,0.025)
+	face_detail_mat.roughness = 0.58
 	var head := MeshInstance3D.new()
 	var head_mesh := SphereMesh.new()
 	head_mesh.radius = 0.205
 	head_mesh.height = 0.42
 	head.mesh = head_mesh
 	head.position.y = 1.72
-	head.material_override = head_mat
+	head.material_override = skin_mat
 	add_child(head)
+	var hair := MeshInstance3D.new()
+	hair.name = "HairCap"
+	var hair_mesh := SphereMesh.new()
+	hair_mesh.radius = 0.212
+	hair_mesh.height = 0.22
+	hair.mesh = hair_mesh
+	hair.scale = Vector3(1.0, 0.52, 1.0)
+	hair.position = Vector3(0, 1.88, 0.018)
+	hair.material_override = hair_mat
+	add_child(hair)
+	for eye_side in [-1.0, 1.0]:
+		var eye := MeshInstance3D.new()
+		eye.name = "FaceEye"
+		var eye_mesh := SphereMesh.new()
+		eye_mesh.radius = 0.018
+		eye_mesh.height = 0.036
+		eye.mesh = eye_mesh
+		eye.position = Vector3(eye_side * 0.066, 1.755, -0.176)
+		eye.material_override = face_detail_mat
+		add_child(eye)
+	var nose := MeshInstance3D.new()
+	nose.name = "FaceNose"
+	var nose_mesh := SphereMesh.new()
+	nose_mesh.radius = 0.022
+	nose_mesh.height = 0.045
+	nose.mesh = nose_mesh
+	nose.position = Vector3(0, 1.715, -0.198)
+	nose.material_override = skin_mat
+	add_child(nose)
 	var torso := MeshInstance3D.new()
 	var torso_mesh := CapsuleMesh.new()
 	torso_mesh.radius = 0.115
@@ -267,7 +304,7 @@ func _build_appearance() -> void:
 	neck_mesh.height = 0.16
 	neck.mesh = neck_mesh
 	neck.position.y = 1.55
-	neck.material_override = body_mat
+	neck.material_override = skin_mat
 	add_child(neck)
 	for side in [-1.0, 1.0]:
 		var arm_pivot := Node3D.new()
@@ -287,7 +324,7 @@ func _build_appearance() -> void:
 		hand_mesh.height = 0.12
 		hand.mesh = hand_mesh
 		hand.position.y = -0.64
-		hand.material_override = body_mat
+		hand.material_override = skin_mat
 		arm_pivot.add_child(hand)
 		arm_pivots.append(arm_pivot)
 	for side in [-1.0, 1.0]:
@@ -312,6 +349,23 @@ func _build_appearance() -> void:
 		foot.material_override = trim_mat
 		leg_pivot.add_child(foot)
 		leg_pivots.append(leg_pivot)
+	var jacket_zipper := MeshInstance3D.new()
+	jacket_zipper.name = "JacketZipper"
+	var zipper_mesh := CapsuleMesh.new()
+	zipper_mesh.radius = 0.009
+	zipper_mesh.height = 0.31
+	jacket_zipper.mesh = zipper_mesh
+	jacket_zipper.position = Vector3(0, 1.18, -0.114)
+	jacket_zipper.material_override = trim_mat
+	add_child(jacket_zipper)
+	var shirt_pocket := MeshInstance3D.new()
+	shirt_pocket.name = "JacketPocket"
+	var pocket_mesh := BoxMesh.new()
+	pocket_mesh.size = Vector3(0.105, 0.13, 0.025)
+	shirt_pocket.mesh = pocket_mesh
+	shirt_pocket.position = Vector3(0.065, 1.23, -0.123)
+	shirt_pocket.material_override = trim_mat
+	add_child(shirt_pocket)
 	var chest_mark := MeshInstance3D.new()
 	var mark_mesh := CapsuleMesh.new()
 	mark_mesh.radius = 0.018
