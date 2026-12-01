@@ -68,21 +68,21 @@ Do not force a tier that overheats the phone or causes unstable frame pacing.
 
 ## Acceptance checklist
 
-- [ ] Home, city, roads, park and forest remain in their original gameplay locations.
-- [ ] Ground blends naturally between grass, dirt, rock and asphalt.
-- [ ] Buildings have varied silhouettes and detailed facades.
-- [ ] Forest has depth, varied tree silhouettes and walkable trails.
-- [ ] Water, props and vehicles have correct scale and collision.
-- [ ] Sky, sun, fog and shadows form one coherent lighting setup.
-- [ ] Player and NPC routes/interactions remain unobstructed.
-- [ ] Low/Medium/High/Ultra are tested on the target Android device.
+- [x] First native scene blockout includes a home, city buildings, roads, park and a large grove (exact original map alignment still needs comparison).
+- [ ] Ground material blending and terrain painting still need a dedicated pass.
+- [~] Building height variation and window facades are present in the primitive blockout; imported detailed models remain pending.
+- [~] A large multi-row tree grove is present; varied imported tree assets, undergrowth and finished trails remain pending.
+- [~] Fountain, benches, street lights and parked-car blockouts are present; detailed vehicle meshes and collision review remain pending.
+- [x] Warm gradient sky, ambient fill, sun, fog and shadows configured (runtime appearance still needs device/editor verification).
+- [ ] Gameplay route and interaction validation remains pending.
+- [ ] Mobile quality tiers still need profiling on the target Android device.
 - [ ] Exported APK is installed and tested before delivery is claimed.
 
 ## Current implementation status
 
 - [x] Verified the relevant Star3D 0.6.0 World Builder features from the engine release notes/source.
 - [x] Added this full-map art direction and production recipe to the isolated `star3d-port` branch.
-- [ ] Rebuild/import the actual world in Star3D.
+- [x] Added a native-format Star3D starter scene at `STICKMAN_STAR3D/scenes/scene1` (editor import/render verification pending).
 - [ ] Integrate and verify all original gameplay systems.
 - [ ] Export and test the APK.
 

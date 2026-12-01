@@ -79,9 +79,9 @@ Use short cross-fades (starting around 0.10–0.18 s) between compatible locomot
 
 - [x] Created an isolated `star3d-port` branch from the original `main` branch.
 - [x] Documented the intended movement and animation upgrade.
-- [ ] Inspect the installed Star3D version and confirm its 3D controller, animation and physics APIs.
-- [ ] Import or create a compatible rigged Stickman character and animation clips.
-- [ ] Implement the native Star3D movement controller.
+- [x] Verified the official `ThirdPersonController3D` behavior fields and camera/joystick/jump parameters in the Star3D source.
+- [ ] Import the original Stickman rig and compatible idle/walk/run/jump clips (placeholder capsule is currently used).
+- [x] Configured the built-in `ThirdPersonController3D` on a capsule player placeholder with joystick, jump/run touch controls and orbit camera.
 - [ ] Integrate with the original game's camera and touch controls.
 - [ ] Test movement, animation blending and physics on Android.
 - [ ] Build and verify an APK.

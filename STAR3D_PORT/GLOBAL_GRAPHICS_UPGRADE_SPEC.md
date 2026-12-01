@@ -103,11 +103,16 @@ Create scalable Low / Medium / High / Ultra presets only where the installed Sta
 
 - [x] Global visual upgrade plan added to isolated branch `star3d-port`.
 - [x] Official Star3D 0.6.0 Beta feature set checked and recorded.
-- [ ] Inspect native 0.6.0 project format and current 3D example projects.
-- [ ] Build and test a small renderer/material/lighting prototype.
+- [x] Inspect the native 0.6.0 project format and official 3D example generator.
+- [x] Create a native-format 3D environment starter with material, sky, fog and lighting settings (runtime rendering test still pending).
 - [ ] Prepare and import compatible assets.
-- [ ] Upgrade world, buildings, roads, vegetation, vehicles, characters and UI.
+- [~] Commit the first environment blockout: roads, buildings, home exterior, park, grove, street lights, parked cars and touch controls. Detailed assets and original gameplay systems remain pending.
 - [ ] Profile all quality presets on Android.
 - [ ] Build, install and verify APK.
 
 The original Godot `main` branch remains preserved.
+
+
+## Native starter implementation (2026-12-01)
+
+A native Star3D project folder now exists at `STAR3D_PORT/STICKMAN_STAR3D/`. Its `scenes/scene1` contains 487 elements and uses the element defaults from the official Star3D source. Static validation confirms valid JSON, no duplicate element names, all required default fields present, and valid serialized `ThirdPersonController3D` behavior parameters. This is a source-format validation only; the scene has not yet been opened or rendered in the Android editor.
