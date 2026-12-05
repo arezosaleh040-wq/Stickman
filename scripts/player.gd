@@ -375,9 +375,13 @@ void fragment() {
 	cape_pivot.add_child(cape_mesh)
 	var collar := MeshInstance3D.new()
 	collar.name = "CapeCollar"
-	var collar_mesh := BoxMesh.new()
-	collar_mesh.size = Vector3(0.55, 0.105, 0.13)
+	var collar_mesh := CapsuleMesh.new()
+	collar_mesh.radius = 0.065
+	collar_mesh.height = 0.55
+	collar_mesh.radial_segments = 48
+	collar_mesh.rings = 24
 	collar.mesh = collar_mesh
+	collar.rotation.z = PI / 2.0
 	collar.position = Vector3(0, 0.115, -0.012)
 	collar.material_override = _material(Color(0.12, 0.17, 0.21), 0.54)
 	cape_pivot.add_child(collar)
