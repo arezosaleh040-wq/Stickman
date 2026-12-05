@@ -1163,6 +1163,8 @@ func _toggle_pause_menu() -> void:
 	get_tree().paused = pause_overlay.visible
 	if pause_close_button:
 		pause_close_button.visible = pause_overlay.visible
+	for button in touch_buttons.values():
+		button.visible = not pause_overlay.visible
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if pause_overlay.visible else Input.MOUSE_MODE_CAPTURED
 
 func _close_pause_menu() -> void:
@@ -1170,6 +1172,8 @@ func _close_pause_menu() -> void:
 	settings_panel.visible = false
 	if pause_close_button:
 		pause_close_button.visible = false
+	for button in touch_buttons.values():
+		button.visible = true
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
