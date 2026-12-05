@@ -30,6 +30,7 @@ var graphics_quality := 1
 var touch_layout_left := true
 var pause_overlay: ColorRect
 var settings_panel: PanelContainer
+var pause_close_button: Button
 var pause_card: PanelContainer
 var settings_config := ConfigFile.new()
 var stamina := 100.0
@@ -857,12 +858,13 @@ func _build_touch_controls() -> void:
 		var button := Button.new()
 		button.name = "Touch_" + action
 		button.text = captions[action]
-		button.custom_minimum_size = Vector2(70, 54) * touch_button_scale
+		button.custom_minimum_size = Vector2(66, 66) * touch_button_scale
 		button.size = button.custom_minimum_size
 		button.focus_mode = Control.FOCUS_NONE
 		button.mouse_filter = Control.MOUSE_FILTER_STOP
-		button.modulate = Color(0.72, 0.9, 1.0, 0.82)
+		button.modulate = Color(0.82, 0.94, 1.0, 0.94)
 		button.add_to_group("touch_game_buttons")
+		_style_touch_button(button, action)
 		touch_root.add_child(button)
 		touch_buttons[action] = button
 		button.button_down.connect(_on_touch_action_down.bind(action))
@@ -890,13 +892,36 @@ func _build_touch_controls() -> void:
 	touch_root.resized.connect(_position_touch_buttons)
 	_position_touch_buttons()
 
+func _style_touch_button(button: Button, action: String) -> void:
+	var base := StyleBoxFlat.new()
+	base.bg_color = Color(0.025, 0.075, 0.12, 0.82)
+	base.border_color = Color(0.12, 0.72, 0.98, 0.95)
+	base.set_border_width_all(2)
+	base.set_corner_radius_all(36)
+	base.shadow_color = Color(0.0, 0.45, 0.85, 0.28)
+	base.shadow_size = 5
+	var hover := base.duplicate() as StyleBoxFlat
+	hover.bg_color = Color(0.04, 0.20, 0.30, 0.96)
+	hover.border_color = Color(0.28, 0.88, 1.0, 1.0)
+	var pressed := base.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color(0.04, 0.36, 0.50, 1.0)
+	pressed.border_color = Color(0.55, 0.95, 1.0, 1.0)
+	button.add_theme_stylebox_override("normal", base)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_stylebox_override("focus", base)
+	button.add_theme_color_override("font_color", Color(0.90, 0.98, 1.0))
+	button.add_theme_color_override("font_hover_color", Color.WHITE)
+	button.add_theme_font_size_override("font_size", 13 if action in ["jump", "crouch", "sprint", "interact"] else 18)
+
+
 func _position_touch_buttons() -> void:
 	if touch_root == null:
 		return
 	for action in touch_buttons:
 		var button: Button = touch_buttons[action]
 		var normalized: Vector2 = touch_button_positions.get(action, Vector2(0.5, 0.5))
-		button.custom_minimum_size = Vector2(70, 54) * touch_button_scale
+		button.custom_minimum_size = Vector2(66, 66) * touch_button_scale
 		button.size = button.custom_minimum_size
 		var max_x := maxf(0.0, touch_root.size.x - button.size.x)
 		var max_y := maxf(0.0, touch_root.size.y - button.size.y)
@@ -1011,6 +1036,36 @@ func _build_pause_and_settings() -> void:
 	settings_panel.custom_minimum_size = Vector2(340, 0)
 	settings_panel.visible = false
 	center.add_child(settings_panel)
+	pause_close_button = Button.new()
+	pause_close_button.name = "PauseMenuClose"
+	pause_close_button.text = "×"
+	pause_close_button.anchor_left = 1.0
+	pause_close_button.anchor_right = 1.0
+	pause_close_button.anchor_top = 0.0
+	pause_close_button.anchor_bottom = 0.0
+	pause_close_button.offset_left = -76
+	pause_close_button.offset_right = -18
+	pause_close_button.offset_top = 18
+	pause_close_button.offset_bottom = 76
+	pause_close_button.custom_minimum_size = Vector2(58, 58)
+	pause_close_button.add_theme_font_size_override("font_size", 30)
+	var close_style := StyleBoxFlat.new()
+	close_style.bg_color = Color(0.34, 0.055, 0.075, 0.96)
+	close_style.border_color = Color(1.0, 0.28, 0.32, 1.0)
+	close_style.set_border_width_all(2)
+	close_style.set_corner_radius_all(30)
+	pause_close_button.add_theme_stylebox_override("normal", close_style)
+	pause_close_button.add_theme_stylebox_override("hover", close_style)
+	pause_close_button.add_theme_stylebox_override("pressed", close_style)
+	pause_close_button.pressed.connect(func():
+		if settings_panel.visible:
+			settings_panel.visible = false
+			pause_card.visible = true
+		else:
+			_close_pause_menu()
+	)
+	pause_close_button.visible = false
+	pause_overlay.add_child(pause_close_button)
 	var settings_stack := VBoxContainer.new()
 	settings_stack.add_theme_constant_override("separation", 9)
 	settings_panel.add_child(settings_stack)
@@ -1106,17 +1161,23 @@ func _toggle_pause_menu() -> void:
 	settings_panel.visible = false
 	pause_card.visible = true
 	get_tree().paused = pause_overlay.visible
+	if pause_close_button:
+		pause_close_button.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if pause_overlay.visible else Input.MOUSE_MODE_CAPTURED
 
 func _close_pause_menu() -> void:
 	pause_overlay.visible = false
 	settings_panel.visible = false
+	if pause_close_button:
+		pause_close_button.visible = false
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _open_settings() -> void:
 	pause_card.visible = false
 	settings_panel.visible = true
+	if pause_close_button:
+		pause_close_button.visible = true
 
 func _apply_graphics_quality(index: int) -> void:
 	graphics_quality = clampi(index, 0, 3)
@@ -1163,7 +1224,7 @@ func _apply_graphics_quality(index: int) -> void:
 func _apply_touch_button_scale() -> void:
 	for button in get_tree().get_nodes_in_group("touch_game_buttons"):
 		if button is Button:
-			button.custom_minimum_size = Vector2(70, 54) * touch_button_scale
+			button.custom_minimum_size = Vector2(66, 66) * touch_button_scale
 			button.size = button.custom_minimum_size
 	_position_touch_buttons()
 
