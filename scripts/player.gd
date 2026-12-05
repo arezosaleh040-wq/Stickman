@@ -460,7 +460,7 @@ func apply_selected_skin() -> void:
 	# Keep the head/face and glow accents unchanged; recolor every outfit/body mesh.
 	var excluded := ["Head", "ChestGlow", "WaistGlow", "AnimatedFabric", "CapeCollar"]
 	for node in visual_root.find_children("*", "MeshInstance3D", true, false):
-		if node is MeshInstance3D and not node.name in excluded:
+		if node is MeshInstance3D and node.name not in excluded:
 			node.material_override = _material(selected_color, 0.34)
 
 func _material(color: Color, rough: float) -> StandardMaterial3D:
