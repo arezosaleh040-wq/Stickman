@@ -792,12 +792,16 @@ func _open_skin_studio() -> void:
 	panel.add_theme_stylebox_override("panel",style)
 	menu_root.add_child(panel)
 	skin_studio_panel = panel
-	_add_menu_close_button(panel, func():
+	var skin_close := _add_menu_close_button(menu_root, func():
 		panel.queue_free()
 		var main := menu_root.get_node_or_null("MainMenuCenter")
 		if main:
 			main.visible = true
 	)
+	skin_close.anchor_left = panel.anchor_right
+	skin_close.anchor_right = panel.anchor_right
+	skin_close.anchor_top = panel.anchor_top
+	skin_close.anchor_bottom = panel.anchor_top
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation",12)
 	panel.add_child(column)
@@ -964,7 +968,11 @@ func _show_menu_settings() -> void:
 	panel.position = Vector2(-380, 24)
 	panel.custom_minimum_size = Vector2(350, 220)
 	menu_root.add_child(panel)
-	_add_menu_close_button(panel, func(): panel.queue_free())
+	var settings_close := _add_menu_close_button(menu_root, func(): panel.queue_free())
+	settings_close.offset_left = -92
+	settings_close.offset_right = -42
+	settings_close.offset_top = 34
+	settings_close.offset_bottom = 84
 	var column := VBoxContainer.new()
 	panel.add_child(column)
 	var title := Label.new()
