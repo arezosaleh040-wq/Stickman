@@ -1014,16 +1014,84 @@ func _start_new_game() -> void:
 
 func _create_traffic_system() -> void:
 	_create_city_streets()
-	for index in range(8):
-		_create_traffic_car("x", 1, 0.0, index)
-		var car_data: Dictionary = traffic_cars[traffic_cars.size() - 1]
-		var angle := TAU * float(index) / 8.0
-		car_data["axis"] = "circle"
-		car_data["radius"] = 8.85
-		car_data["angle"] = angle
-		var car: Node3D = car_data["root"]
-		car.position = Vector3(cos(angle) * 8.85, 0.0, sin(angle) * 8.85)
-		car.look_at(car.position + Vector3(-sin(angle), 0.0, cos(angle)), Vector3.UP)
+	# Four approach roads, with three different exits from each approach.
+	# Cars use separate lanes on the circular section to keep spacing natural.
+	var car_index := 0
+	for approach in range(4):
+		var entry_angle := float(approach) * PI * 0.5
+		for turn_steps in range(1, 4):
+			var lane_radius := 8.15 + float(turn_steps - 1) * 0.62
+			_create_traffic_car("x", 1, 0.0, car_index)
+			var car_data: Dictionary = traffic_cars[traffic_cars.size() - 1]
+			var route := _build_roundabout_route(entry_angle, turn_steps, lane_radius)
+			car_data["axis"] = "route"
+			car_data["route"] = route
+			car_data["route_length"] = _traffic_route_length(route)
+			car_data["route_distance"] = float((approach * 3 + turn_steps - 1) % 4) * 7.5
+			car_data["speed"] = 5.2 + float((approach + turn_steps) % 3) * 0.65
+			car_index += 1
+			_update_route_car(car_data, 0.0)
+
+
+func _build_roundabout_route(entry_angle: float, turn_steps: int, lane_radius: float) -> PackedVector3Array:
+	var route := PackedVector3Array()
+	var exit_angle := entry_angle + float(turn_steps) * PI * 0.5
+	# Approach from a distant road, bend into the circulating lane, then leave
+	# toward the selected street. The extra points soften the entry and exit.
+	for item in [
+		Vector3(cos(entry_angle) * 48.0, 0.0, sin(entry_angle) * 48.0),
+		Vector3(cos(entry_angle) * 30.0, 0.0, sin(entry_angle) * 30.0),
+		Vector3(cos(entry_angle + 0.12) * 17.0, 0.0, sin(entry_angle + 0.12) * 17.0),
+		Vector3(cos(entry_angle + 0.34) * lane_radius, 0.0, sin(entry_angle + 0.34) * lane_radius)
+	]:
+		route.append(item)
+	var arc_start := entry_angle + 0.34
+	var arc_end := exit_angle + 0.34
+	var arc_segments := maxi(8, turn_steps * 10)
+	for step in range(1, arc_segments + 1):
+		var angle := lerpf(arc_start, arc_end, float(step) / float(arc_segments))
+		route.append(Vector3(cos(angle) * lane_radius, 0.0, sin(angle) * lane_radius))
+	for item in [
+		Vector3(cos(exit_angle + 0.48) * 17.0, 0.0, sin(exit_angle + 0.48) * 17.0),
+		Vector3(cos(exit_angle + 0.58) * 30.0, 0.0, sin(exit_angle + 0.58) * 30.0),
+		Vector3(cos(exit_angle + 0.58) * 48.0, 0.0, sin(exit_angle + 0.58) * 48.0)
+	]:
+		route.append(item)
+	return route
+
+
+func _traffic_route_length(route: PackedVector3Array) -> float:
+	var total := 0.0
+	for index in range(route.size() - 1):
+		total += route[index].distance_to(route[index + 1])
+	return total
+
+
+func _update_route_car(car_data: Dictionary, delta: float) -> void:
+	var route: PackedVector3Array = car_data["route"]
+	var route_length := float(car_data["route_length"])
+	if route.size() < 2 or route_length <= 0.01:
+		return
+	var distance := float(car_data["route_distance"]) + float(car_data["speed"]) * delta
+	distance = fposmod(distance, route_length)
+	car_data["route_distance"] = distance
+	var remaining := distance
+	for index in range(route.size() - 1):
+		var start_point := route[index]
+		var end_point := route[index + 1]
+		var segment_length := start_point.distance_to(end_point)
+		if remaining <= segment_length or index == route.size() - 2:
+			var direction := (end_point - start_point).normalized()
+			var ratio := clampf(remaining / maxf(segment_length, 0.001), 0.0, 1.0)
+			var car: Node3D = car_data["root"]
+			car.position = start_point.lerp(end_point, ratio)
+			if direction.length_squared() > 0.001:
+				car.look_at(car.position + direction, Vector3.UP)
+			for child in car.get_children():
+				if child is MeshInstance3D and child.name == "Wheel":
+					child.rotate_x(delta * 7.0)
+			return
+		remaining -= segment_length
 
 
 func _create_city_streets() -> void:
@@ -1222,50 +1290,26 @@ func _update_traffic(delta: float) -> void:
 	if traffic_cars.is_empty():
 		return
 	traffic_elapsed += delta
-	var phase := fposmod(traffic_elapsed,24.0)
-	var x_state := "GREEN" if phase<10.0 else ("YELLOW" if phase<12.0 else "RED")
-	var z_state := "RED" if phase<10.0 else ("YELLOW" if phase<12.0 else ("GREEN" if phase<22.0 else "YELLOW"))
-	if phase>=22.0:
-		x_state = "RED"
-	for signal_data in traffic_lights:
-		var state := x_state if signal_data["axis"]=="x" else z_state
-		for i in range(3):
-			var active := (i==0 and state=="RED") or (i==1 and state=="YELLOW") or (i==2 and state=="GREEN")
-			var bulbs: Array = signal_data["bulbs"]
-			var materials: Array = signal_data["materials"]
-			(bulbs[i] as MeshInstance3D).material_override = materials[i] if active else _dim_traffic_material(i)
 	for car_data in traffic_cars:
+		if car_data.get("axis", "") == "route":
+			_update_route_car(car_data, delta)
+			continue
 		var direction := int(car_data["direction"])
 		var car: Node3D = car_data["root"]
-		if car_data["axis"] == "circle":
-			var radius := float(car_data["radius"])
-			var angle := float(car_data["angle"]) + float(car_data["speed"]) * delta / radius
-			car_data["angle"] = fposmod(angle, TAU)
-			car.position = Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
-			car.look_at(car.position + Vector3(-sin(angle), 0.0, cos(angle)), Vector3.UP)
-			for child in car.get_children():
-				if child is MeshInstance3D and child.name == "Wheel":
-					child.rotate_x(delta * 7.0)
-			continue
 		var position_value := float(car_data["position"])
-		var state := x_state if car_data["axis"]=="x" else z_state
-		var near_line := position_value>-12.0 and position_value< -7.5 if direction>0 else position_value<12.0 and position_value>7.5
-		if near_line and state!="GREEN":
-			position_value = -8.0 if direction>0 else 8.0
-		else:
-			position_value += float(direction)*float(car_data["speed"])*delta
-		if direction>0 and position_value>108.0:
+		position_value += float(direction) * float(car_data["speed"]) * delta
+		if direction > 0 and position_value > 108.0:
 			position_value = -108.0
-		elif direction<0 and position_value< -108.0:
+		elif direction < 0 and position_value < -108.0:
 			position_value = 108.0
 		car_data["position"] = position_value
-		if car_data["axis"]=="x":
-			car.position = Vector3(position_value,0,float(car_data["lane"]))
+		if car_data["axis"] == "x":
+			car.position = Vector3(position_value, 0.0, float(car_data["lane"]))
 		else:
-			car.position = Vector3(float(car_data["lane"]),0,position_value)
+			car.position = Vector3(float(car_data["lane"]), 0.0, position_value)
 		for child in car.get_children():
-			if child is MeshInstance3D and child.name=="Wheel":
-				child.rotate_x(delta*float(direction)*7.0)
+			if child is MeshInstance3D and child.name == "Wheel":
+				child.rotate_x(delta * float(direction) * 7.0)
 
 func _create_town() -> void:
 	var rng := RandomNumberGenerator.new()
