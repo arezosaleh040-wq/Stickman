@@ -421,7 +421,7 @@ func _build_character() -> void:
 	accent.emission_energy_multiplier = 0.8
 	var skin := _material(Color(0.025, 0.03, 0.045), 0.34)
 	# Smooth rounded stickman silhouette: no helmet, armor plates or square parts.
-	body_head = _add_sphere("Head", Vector3(0, 1.72, 0), Vector3(0.255, 0.27, 0.255), skin)
+	body_head = _add_sphere("Head", Vector3(0, 1.72, 0), Vector3(0.26, 0.26, 0.26), skin)
 	body_torso = _add_capsule("Torso", Vector3(0, 1.16, 0), 0.115, 0.72, dark)
 	body_hip = _add_capsule("Hip", Vector3(0, 0.72, 0), 0.105, 0.28, dark)
 	_add_limb("LeftArm", Vector3(-0.15, 1.43, 0), 0.052, 0.66, dark)
@@ -448,6 +448,8 @@ func _add_sphere(label: String, pos: Vector3, scale_value: Vector3, mat: Materia
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.5
 	mesh.height = 1.0
+	mesh.radial_segments = 64
+	mesh.rings = 32
 	node.mesh = mesh
 	node.position = pos
 	node.scale = scale_value
@@ -461,6 +463,8 @@ func _add_capsule(label: String, pos: Vector3, radius: float, height: float, mat
 	var mesh := CapsuleMesh.new()
 	mesh.radius = radius
 	mesh.height = height
+	mesh.radial_segments = 48
+	mesh.rings = 24
 	node.mesh = mesh
 	node.position = pos
 	node.material_override = mat
@@ -480,6 +484,8 @@ func _add_limb(label: String, pos: Vector3, radius: float, length: float, mat: M
 	var upper_shape := CapsuleMesh.new()
 	upper_shape.radius = radius
 	upper_shape.height = upper_length + radius * 1.6
+	upper_shape.radial_segments = 48
+	upper_shape.rings = 24
 	upper.mesh = upper_shape
 	upper.position.y = -upper_length * 0.5
 	upper.material_override = mat
@@ -493,6 +499,8 @@ func _add_limb(label: String, pos: Vector3, radius: float, length: float, mat: M
 	var joint_shape := SphereMesh.new()
 	joint_shape.radius = radius * 1.04
 	joint_shape.height = radius * 2.08
+	joint_shape.radial_segments = 48
+	joint_shape.rings = 24
 	joint_mesh.mesh = joint_shape
 	joint_mesh.material_override = mat
 	joint.add_child(joint_mesh)
@@ -501,6 +509,8 @@ func _add_limb(label: String, pos: Vector3, radius: float, length: float, mat: M
 	var lower_shape := CapsuleMesh.new()
 	lower_shape.radius = radius * 0.92
 	lower_shape.height = lower_length + radius * 1.5
+	lower_shape.radial_segments = 48
+	lower_shape.rings = 24
 	lower.mesh = lower_shape
 	lower.position.y = -lower_length * 0.5
 	lower.material_override = mat
@@ -511,6 +521,8 @@ func _add_limb(label: String, pos: Vector3, radius: float, length: float, mat: M
 		var hand_shape := SphereMesh.new()
 		hand_shape.radius = radius * 1.25
 		hand_shape.height = radius * 2.5
+		hand_shape.radial_segments = 48
+		hand_shape.rings = 24
 		hand.mesh = hand_shape
 		hand.position.y = -lower_length - 0.035
 		hand.material_override = mat
@@ -527,6 +539,8 @@ func _add_limb(label: String, pos: Vector3, radius: float, length: float, mat: M
 		var shoe_mesh := CapsuleMesh.new()
 		shoe_mesh.radius = radius * 1.18
 		shoe_mesh.height = radius * 3.8
+		shoe_mesh.radial_segments = 48
+		shoe_mesh.rings = 24
 		shoe.mesh = shoe_mesh
 		shoe.rotation.x = PI / 2.0
 		shoe.position = Vector3(0, -0.025, -0.09)
