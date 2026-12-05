@@ -442,10 +442,10 @@ func _build_character() -> void:
 
 
 const CHARACTER_SKIN_COLORS: Array[Color] = [
-	Color("#18202e"), Color("#e53935"), Color("#1565c0"), Color("#2e7d32"),
-	Color("#f9a825"), Color("#8e24aa"), Color("#00acc1"), Color("#ef6c00"),
-	Color("#eceff1"), Color("#424242"), Color("#d81b60"), Color("#7cb342"),
-	Color("#5e35b1"), Color("#00897b"), Color("#6d4c41"), Color("#c0a060")
+	Color(0.035,0.045,0.065), Color(0.12,0.035,0.025), Color(0.045,0.075,0.045), Color(0.035,0.025,0.075),
+	Color(0.055,0.11,0.18), Color(0.16,0.025,0.045), Color(0.16,0.12,0.045), Color(0.085,0.025,0.12),
+	Color(0.02,0.10,0.11), Color(0.08,0.065,0.04), Color(0.34,0.025,0.075), Color(0.48,0.58,0.68),
+	Color(0.025,0.24,0.14), Color(0.20,0.055,0.34), Color(0.48,0.29,0.13), Color(0.78,0.84,0.9)
 ]
 
 func set_character_skin(skin_index: int) -> void:
