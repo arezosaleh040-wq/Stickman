@@ -501,7 +501,14 @@ func _skin_palettes() -> Array:
 		{"name":"SOLAR KNIGHT","detail":"ROYAL GOLD  •  SUNFIRE CORE","dark":Color(0.16,0.12,0.045),"accent":Color(1.0,0.72,0.18),"skin":Color(0.92,0.77,0.58)},
 		{"name":"PHANTOM CIRCUIT","detail":"STEALTH WEAVE  •  MAGENTA PULSE","dark":Color(0.085,0.025,0.12),"accent":Color(1.0,0.14,0.62),"skin":Color(0.89,0.72,0.68)},
 		{"name":"OCEAN WARDEN","detail":"DEEP-SEA ARMOR  •  TURQUOISE","dark":Color(0.02,0.10,0.11),"accent":Color(0.0,0.88,0.78),"skin":Color(0.72,0.82,0.75)},
-		{"name":"OBSIDIAN TITAN","detail":"FORGED BLACK  •  AMBER REACTOR","dark":Color(0.08,0.065,0.04),"accent":Color(1.0,0.52,0.1),"skin":Color(0.72,0.60,0.48)}
+		{"name":"OBSIDIAN TITAN","detail":"FORGED BLACK  •  AMBER REACTOR","dark":Color(0.08,0.065,0.04),"accent":Color(1.0,0.52,0.1),"skin":Color(0.72,0.60,0.48)},
+		{"name":"RUBY STORM","detail":"RUBY RED  •  HOT PINK ENERGY","dark":Color(0.34,0.025,0.075),"accent":Color(1.0,0.12,0.42),"skin":Color(0.92,0.76,0.63)},
+		{"name":"ARCTIC STEEL","detail":"SILVER ARMOR  •  ICE BLUE CORE","dark":Color(0.48,0.58,0.68),"accent":Color(0.22,0.82,1.0),"skin":Color(0.86,0.73,0.62)},
+		{"name":"EMERALD EDGE","detail":"DEEP EMERALD  •  MINT ENERGY","dark":Color(0.025,0.24,0.14),"accent":Color(0.18,1.0,0.62),"skin":Color(0.79,0.65,0.53)},
+		{"name":"PURPLE NOVA","detail":"ROYAL PURPLE  •  LILAC PLASMA","dark":Color(0.20,0.055,0.34),"accent":Color(0.72,0.35,1.0),"skin":Color(0.88,0.72,0.61)},
+		{"name":"DESERT PHANTOM","detail":"SANDSTONE  •  SOLAR ORANGE","dark":Color(0.48,0.29,0.13),"accent":Color(1.0,0.57,0.18),"skin":Color(0.91,0.76,0.61)},
+		{"name":"NEON CYBER","detail":"GRAPHITE  •  ELECTRIC GREEN","dark":Color(0.12,0.15,0.17),"accent":Color(0.55,1.0,0.05),"skin":Color(0.82,0.68,0.55)},
+		{"name":"WHITE PHANTOM","detail":"PEARL WHITE  •  BLUE HALO","dark":Color(0.78,0.84,0.9),"accent":Color(0.25,0.65,1.0),"skin":Color(0.91,0.78,0.67)}
 	]
 
 func _create_skin_preview() -> void:
@@ -600,7 +607,7 @@ func _create_skin_preview() -> void:
 
 
 func _build_skin_preview_model() -> void:
-	var palette: Dictionary = _skin_palettes()[clampi(GameState.character_skin,0,9)]
+	var palette: Dictionary = _skin_palettes()[clampi(GameState.character_skin,0,15)]
 	var dark_mat := _skin_material(palette.dark,0.34)
 	var accent_mat := _skin_material(palette.accent,0.24)
 	var skin_mat := _skin_material(Color(0.018,0.022,0.03),0.34)
@@ -634,6 +641,7 @@ func _build_skin_preview_model() -> void:
 		(upper_arm.mesh as CapsuleMesh).radius = 0.052
 		(upper_arm.mesh as CapsuleMesh).height = 0.39
 		arm_pivot.add_child(upper_arm)
+		skin_preview_parts["UpperArm%d" % int(side)] = upper_arm
 		var elbow := Node3D.new()
 		elbow.position.y = -0.34
 		arm_pivot.add_child(elbow)
@@ -641,10 +649,12 @@ func _build_skin_preview_model() -> void:
 		(forearm.mesh as CapsuleMesh).radius = 0.048
 		(forearm.mesh as CapsuleMesh).height = 0.34
 		elbow.add_child(forearm)
+		skin_preview_parts["Forearm%d" % int(side)] = forearm
 		var hand := _skin_mesh("Hand",SphereMesh.new(),Vector3(0,-0.32,0),dark_mat)
 		(hand.mesh as SphereMesh).radius = 0.06
 		(hand.mesh as SphereMesh).height = 0.12
 		elbow.add_child(hand)
+		skin_preview_parts["Hand%d" % int(side)] = hand
 		skin_preview_arms.append(arm_pivot)
 		skin_preview_arm_elbows.append(elbow)
 
@@ -655,6 +665,7 @@ func _build_skin_preview_model() -> void:
 		(upper_leg.mesh as CapsuleMesh).radius = 0.064
 		(upper_leg.mesh as CapsuleMesh).height = 0.43
 		leg_pivot.add_child(upper_leg)
+		skin_preview_parts["UpperLeg%d" % int(side)] = upper_leg
 		var knee := Node3D.new()
 		knee.position.y = -0.38
 		leg_pivot.add_child(knee)
@@ -662,11 +673,13 @@ func _build_skin_preview_model() -> void:
 		(lower_leg.mesh as CapsuleMesh).radius = 0.058
 		(lower_leg.mesh as CapsuleMesh).height = 0.40
 		knee.add_child(lower_leg)
-		var foot := _skin_mesh("Foot",CapsuleMesh.new(),Vector3(0,-0.39,-0.08),accent_mat)
+		skin_preview_parts["LowerLeg%d" % int(side)] = lower_leg
+		var foot := _skin_mesh("Foot",CapsuleMesh.new(),Vector3(0,-0.39,-0.08),dark_mat)
 		(foot.mesh as CapsuleMesh).radius = 0.065
 		(foot.mesh as CapsuleMesh).height = 0.22
 		foot.rotation.x = PI/2.0
 		knee.add_child(foot)
+		skin_preview_parts["Foot%d" % int(side)] = foot
 		skin_preview_legs.append(leg_pivot)
 		skin_preview_leg_knees.append(knee)
 
@@ -691,7 +704,7 @@ func _skin_material(color: Color, roughness_value: float) -> StandardMaterial3D:
 func _apply_skin_preview_palette() -> void:
 	if skin_preview_parts.is_empty():
 		return
-	var palette: Dictionary = _skin_palettes()[clampi(GameState.character_skin,0,9)]
+	var palette: Dictionary = _skin_palettes()[clampi(GameState.character_skin,0,15)]
 	var preview_title := menu_root.find_child("SkinPreviewTitle",true,false) as Label
 	if preview_title:
 		preview_title.text = str(palette.name) + "  •  3D SKIN PREVIEW"
@@ -700,7 +713,7 @@ func _apply_skin_preview_palette() -> void:
 		var tint: Color
 		if part_name == "Head":
 			tint = palette.skin
-		elif part_name in ["Torso","Visor","ChestCore","ShoulderArmor","Accent"]:
+		elif part_name in ["Visor","ChestCore","Accent"]:
 			tint = palette.accent
 		else:
 			tint = palette.dark
@@ -730,7 +743,7 @@ func _animate_skin_preview(delta: float) -> void:
 		skin_preview_legs[i].rotation.x = sin(leg_phase)*0.045
 		if i < skin_preview_leg_knees.size():
 			skin_preview_leg_knees[i].rotation.x = maxf(0.0,-cos(leg_phase))*0.07
-	var palette: Dictionary = _skin_palettes()[clampi(GameState.character_skin,0,9)]
+	var palette: Dictionary = _skin_palettes()[clampi(GameState.character_skin,0,15)]
 	if skin_preview_parts.has("Visor"):
 		var visor: MeshInstance3D = skin_preview_parts["Visor"]
 		var material := visor.material_override as StandardMaterial3D
@@ -877,7 +890,7 @@ func _refresh_skin_name_display() -> void:
 	if skin_studio_panel == null or not is_instance_valid(skin_studio_panel):
 		return
 	var name_label := skin_studio_panel.find_child("SelectedSkinName",true,false) as Label
-	var palette: Dictionary = _skin_palettes()[clampi(GameState.character_skin,0,9)]
+	var palette: Dictionary = _skin_palettes()[clampi(GameState.character_skin,0,15)]
 	if name_label:
 		name_label.text = str(palette.name)
 	if skin_details_label:
