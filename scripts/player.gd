@@ -890,6 +890,7 @@ func _build_touch_controls() -> void:
 	touch_edit_done.pressed.connect(_toggle_touch_edit_mode)
 	touch_root.add_child(touch_edit_done)
 	touch_root.resized.connect(_position_touch_buttons)
+	touch_root.visible = pause_overlay == null or not pause_overlay.visible
 	_position_touch_buttons()
 
 func _style_touch_button(button: Button, action: String) -> void:
