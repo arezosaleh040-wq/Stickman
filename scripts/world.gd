@@ -792,6 +792,12 @@ func _open_skin_studio() -> void:
 	panel.add_theme_stylebox_override("panel",style)
 	menu_root.add_child(panel)
 	skin_studio_panel = panel
+	_add_menu_close_button(panel, func():
+		panel.queue_free()
+		var main := menu_root.get_node_or_null("MainMenuCenter")
+		if main:
+			main.visible = true
+	)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation",12)
 	panel.add_child(column)
@@ -908,7 +914,9 @@ func _add_menu_button(parent: Control, caption: String, callback: Callable) -> B
 	style.bg_color = Color(0.06,0.16,0.24,0.98)
 	style.border_color = Color(0.12,0.55,0.76,0.85)
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(9)
+	style.set_corner_radius_all(24)
+	style.shadow_color = Color(0.0, 0.35, 0.62, 0.24)
+	style.shadow_size = 4
 	button.add_theme_stylebox_override("normal",style)
 	button.add_theme_color_override("font_color",Color(0.9,0.97,1.0))
 	button.add_theme_font_size_override("font_size",18)
@@ -917,16 +925,46 @@ func _add_menu_button(parent: Control, caption: String, callback: Callable) -> B
 	return button
 
 
+func _add_menu_close_button(parent: Control, callback: Callable) -> Button:
+	var close := Button.new()
+	close.name = "MenuCloseButton"
+	close.text = "×"
+	close.anchor_left = 1.0
+	close.anchor_right = 1.0
+	close.anchor_top = 0.0
+	close.anchor_bottom = 0.0
+	close.offset_left = -62
+	close.offset_right = -12
+	close.offset_top = 12
+	close.offset_bottom = 62
+	close.custom_minimum_size = Vector2(50, 50)
+	close.add_theme_font_size_override("font_size", 28)
+	close.focus_mode = Control.FOCUS_NONE
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.34, 0.055, 0.075, 0.96)
+	normal.border_color = Color(1.0, 0.28, 0.32, 1.0)
+	normal.set_border_width_all(2)
+	normal.set_corner_radius_all(26)
+	close.add_theme_stylebox_override("normal", normal)
+	close.add_theme_stylebox_override("hover", normal)
+	close.add_theme_stylebox_override("pressed", normal)
+	close.add_theme_color_override("font_color", Color.WHITE)
+	close.pressed.connect(callback)
+	parent.add_child(close)
+	return close
+
+
 func _show_menu_settings() -> void:
 	var old := menu_root.get_node_or_null("MenuSettings")
 	if old:
 		old.queue_free()
 	var panel := PanelContainer.new()
 	panel.name = "MenuSettings"
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.position = Vector2(-175,155)
-	panel.custom_minimum_size = Vector2(350,180)
+	panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	panel.position = Vector2(-380, 24)
+	panel.custom_minimum_size = Vector2(350, 220)
 	menu_root.add_child(panel)
+	_add_menu_close_button(panel, func(): panel.queue_free())
 	var column := VBoxContainer.new()
 	panel.add_child(column)
 	var title := Label.new()
