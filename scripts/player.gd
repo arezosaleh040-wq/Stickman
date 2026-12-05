@@ -440,6 +440,29 @@ func _build_character() -> void:
 	apply_selected_skin()
 
 
+
+const CHARACTER_SKIN_COLORS: Array[Color] = [
+	Color("#18202e"), Color("#e53935"), Color("#1565c0"), Color("#2e7d32"),
+	Color("#f9a825"), Color("#8e24aa"), Color("#00acc1"), Color("#ef6c00"),
+	Color("#eceff1"), Color("#424242"), Color("#d81b60"), Color("#7cb342"),
+	Color("#5e35b1"), Color("#00897b"), Color("#6d4c41"), Color("#c0a060")
+]
+
+func set_character_skin(skin_index: int) -> void:
+	GameState.character_skin = clampi(skin_index, 0, CHARACTER_SKIN_COLORS.size() - 1)
+	apply_selected_skin()
+
+func apply_selected_skin() -> void:
+	if visual_root == null:
+		return
+	var color_index := clampi(GameState.character_skin, 0, CHARACTER_SKIN_COLORS.size() - 1)
+	var selected_color: Color = CHARACTER_SKIN_COLORS[color_index]
+	# Keep the head/face and glow accents unchanged; recolor every outfit/body mesh.
+	var excluded := ["Head", "ChestGlow", "WaistGlow", "AnimatedFabric", "CapeCollar"]
+	for node in visual_root.find_children("*", "MeshInstance3D", true, false):
+		if node is MeshInstance3D and not node.name in excluded:
+			node.material_override = _material(selected_color, 0.34)
+
 func _material(color: Color, rough: float) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
