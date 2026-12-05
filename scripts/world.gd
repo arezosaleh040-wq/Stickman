@@ -117,19 +117,34 @@ func _process(delta: float) -> void:
 		var strength := float(tree.get_meta("wind_strength", 1.0))
 		tree.rotation.z = sin(wind_time * 0.72 + phase) * 0.012 * strength
 		tree.rotation.x = cos(wind_time * 0.57 + phase * 1.4) * 0.008 * strength
-	for bird_data in flying_birds:
-		var bird: Node3D = bird_data["root"]
-		var phase := float(bird_data["phase"])
-		var orbit_time := wind_time * float(bird_data["speed"]) + phase
-		var radius := float(bird_data["radius"])
-		var center: Vector3 = bird_data["center"]
-		bird.position = center + Vector3(cos(orbit_time) * radius, sin(orbit_time * 1.8 + phase) * 0.72, sin(orbit_time) * radius * 0.68)
-		var flight_direction := Vector3(-sin(orbit_time), cos(orbit_time * 1.8 + phase) * 0.12, cos(orbit_time) * 0.68).normalized()
-		bird.look_at(bird.position + flight_direction, Vector3.UP)
-		bird.rotation.z += sin(orbit_time) * 0.045
-		var flap := sin(wind_time * 10.5 + phase * 2.0) * 0.62
-		(bird_data["left_wing"] as Node3D).rotation.z = -flap
-		(bird_data["right_wing"] as Node3D).rotation.z = flap
+	for flock_data in flying_birds:
+		var progress := float(flock_data["progress"])
+		if not bool(flock_data["active"]):
+			flock_data["wait"] = maxf(0.0, float(flock_data["wait"]) - delta)
+			if float(flock_data["wait"]) <= 0.0:
+				_start_bird_flock(flock_data)
+			continue
+		progress += float(flock_data["speed"]) * delta
+		flock_data["progress"] = progress
+		var start_point: Vector3 = flock_data["start"]
+		var end_point: Vector3 = flock_data["finish"]
+		var direction := (end_point - start_point).normalized()
+		var side := direction.cross(Vector3.UP).normalized()
+		for bird_data in flock_data["birds"]:
+			var bird: Node3D = bird_data["root"]
+			var offset: Vector3 = bird_data["offset"]
+			var wave := sin(wind_time * 1.7 + float(bird_data["phase"])) * 0.55
+			bird.position = start_point.lerp(end_point, clampf(progress, 0.0, 1.0)) + side * offset.x + Vector3.UP * (offset.y + wave)
+			bird.look_at(bird.position + direction + Vector3.UP * (wave * 0.025), Vector3.UP)
+			bird.rotation.z += sin(wind_time * 1.8 + float(bird_data["phase"])) * 0.035
+			var flap := sin(wind_time * 11.0 + float(bird_data["phase"]) * 2.0) * 0.68
+			(bird_data["left_wing"] as Node3D).rotation.z = -flap
+			(bird_data["right_wing"] as Node3D).rotation.z = flap
+		if progress >= 1.0:
+			flock_data["active"] = false
+			flock_data["wait"] = randf_range(4.0, 16.0)
+			for bird_data in flock_data["birds"]:
+				(bird_data["root"] as Node3D).visible = false
 	var angle := day_clock * TAU
 	var daylight := clampf(sin(angle) * 0.5 + 0.5, 0.0, 1.0)
 	var golden_hour := 1.0 - clampf(abs(daylight - 0.5) * 3.2, 0.0, 1.0)
@@ -2055,80 +2070,119 @@ func _create_flying_birds() -> void:
 	var feather_material := _mat(Color(0.105, 0.12, 0.14), 0.82)
 	var belly_material := _mat(Color(0.42, 0.39, 0.34), 0.9)
 	var beak_material := _mat(Color(0.78, 0.48, 0.16), 0.68)
-	for index in range(7):
-		var bird := Node3D.new()
-		bird.name = "SkyBird_%02d" % index
-		add_child(bird)
-		var body := MeshInstance3D.new()
-		var body_mesh := SphereMesh.new()
-		body_mesh.radius = 0.13
-		body_mesh.height = 0.22
-		body.mesh = body_mesh
-		body.scale = Vector3(0.72, 0.72, 1.55)
-		body.material_override = feather_material
-		bird.add_child(body)
-		var belly := MeshInstance3D.new()
-		var belly_mesh := SphereMesh.new()
-		belly_mesh.radius = 0.105
-		belly_mesh.height = 0.15
-		belly.mesh = belly_mesh
-		belly.position = Vector3(0, -0.055, -0.005)
-		belly.scale = Vector3(0.7, 0.44, 1.2)
-		belly.material_override = belly_material
-		bird.add_child(belly)
-		var head := MeshInstance3D.new()
-		var head_mesh := SphereMesh.new()
-		head_mesh.radius = 0.085
-		head_mesh.height = 0.16
-		head.mesh = head_mesh
-		head.position = Vector3(0, 0.035, -0.145)
-		head.material_override = feather_material
-		bird.add_child(head)
-		var beak := MeshInstance3D.new()
-		var beak_mesh := CylinderMesh.new()
-		beak_mesh.top_radius = 0.0
-		beak_mesh.bottom_radius = 0.035
-		beak_mesh.height = 0.12
-		beak.mesh = beak_mesh
-		beak.position = Vector3(0, 0.015, -0.245)
-		beak.rotation.x = -PI * 0.5
-		beak.material_override = beak_material
-		bird.add_child(beak)
-		var left_wing := Node3D.new()
-		left_wing.position = Vector3(-0.085, 0.025, 0.015)
-		bird.add_child(left_wing)
-		var left_wing_mesh := MeshInstance3D.new()
-		var left_shape := SphereMesh.new()
-		left_shape.radius = 0.12
-		left_shape.height = 0.12
-		left_wing_mesh.mesh = left_shape
-		left_wing_mesh.position.x = -0.205
-		left_wing_mesh.scale = Vector3(2.15, 0.18, 0.78)
-		left_wing_mesh.material_override = feather_material
-		left_wing.add_child(left_wing_mesh)
-		var right_wing := Node3D.new()
-		right_wing.position = Vector3(0.085, 0.025, 0.015)
-		bird.add_child(right_wing)
-		var right_wing_mesh := MeshInstance3D.new()
-		var right_shape := SphereMesh.new()
-		right_shape.radius = 0.12
-		right_shape.height = 0.12
-		right_wing_mesh.mesh = right_shape
-		right_wing_mesh.position.x = 0.205
-		right_wing_mesh.scale = Vector3(2.15, 0.18, 0.78)
-		right_wing_mesh.material_override = feather_material
-		right_wing.add_child(right_wing_mesh)
-		flying_birds.append({
-			"root": bird,
-			"left_wing": left_wing,
-			"right_wing": right_wing,
-			"center": Vector3(rng.randf_range(-8.0, 8.0), rng.randf_range(10.0, 16.0), rng.randf_range(-8.0, 8.0)),
-			"radius": rng.randf_range(5.0, 10.0),
-			"speed": rng.randf_range(0.12, 0.22),
-			"phase": rng.randf_range(0.0, TAU)
-		})
+	# Several independent flocks enter from different map edges at intervals.
+	for flock_index in range(5):
+		var flock: Array[Dictionary] = []
+		var bird_count := rng.randi_range(4, 6)
+		for index in range(bird_count):
+			var bird := Node3D.new()
+			bird.name = "SkyBird_%02d_%02d" % [flock_index, index]
+			add_child(bird)
+			var body := MeshInstance3D.new()
+			var body_mesh := SphereMesh.new()
+			body_mesh.radius = 0.13
+			body_mesh.height = 0.22
+			body.mesh = body_mesh
+			body.scale = Vector3(0.72, 0.72, 1.55)
+			body.material_override = feather_material
+			bird.add_child(body)
+			var belly := MeshInstance3D.new()
+			var belly_mesh := SphereMesh.new()
+			belly_mesh.radius = 0.105
+			belly_mesh.height = 0.15
+			belly.mesh = belly_mesh
+			belly.position = Vector3(0, -0.055, -0.005)
+			belly.scale = Vector3(0.7, 0.44, 1.2)
+			belly.material_override = belly_material
+			bird.add_child(belly)
+			var head := MeshInstance3D.new()
+			var head_mesh := SphereMesh.new()
+			head_mesh.radius = 0.085
+			head_mesh.height = 0.16
+			head.mesh = head_mesh
+			head.position = Vector3(0, 0.035, -0.145)
+			head.material_override = feather_material
+			bird.add_child(head)
+			var beak := MeshInstance3D.new()
+			var beak_mesh := CylinderMesh.new()
+			beak_mesh.top_radius = 0.0
+			beak_mesh.bottom_radius = 0.035
+			beak_mesh.height = 0.12
+			beak.mesh = beak_mesh
+			beak.position = Vector3(0, 0.015, -0.245)
+			beak.rotation.x = -PI * 0.5
+			beak.material_override = beak_material
+			bird.add_child(beak)
+			var left_wing := Node3D.new()
+			left_wing.position = Vector3(-0.085, 0.025, 0.015)
+			bird.add_child(left_wing)
+			var left_wing_mesh := MeshInstance3D.new()
+			var left_shape := SphereMesh.new()
+			left_shape.radius = 0.12
+			left_shape.height = 0.12
+			left_wing_mesh.mesh = left_shape
+			left_wing_mesh.position.x = -0.205
+			left_wing_mesh.scale = Vector3(2.15, 0.18, 0.78)
+			left_wing_mesh.material_override = feather_material
+			left_wing.add_child(left_wing_mesh)
+			var right_wing := Node3D.new()
+			right_wing.position = Vector3(0.085, 0.025, 0.015)
+			bird.add_child(right_wing)
+			var right_wing_mesh := MeshInstance3D.new()
+			var right_shape := SphereMesh.new()
+			right_shape.radius = 0.12
+			right_shape.height = 0.12
+			right_wing_mesh.mesh = right_shape
+			right_wing_mesh.position.x = 0.205
+			right_wing_mesh.scale = Vector3(2.15, 0.18, 0.78)
+			right_wing_mesh.material_override = feather_material
+			right_wing.add_child(right_wing_mesh)
+			bird.visible = false
+			flock.append({
+				"root": bird,
+				"left_wing": left_wing,
+				"right_wing": right_wing,
+				"offset": Vector3(rng.randf_range(-2.8, 2.8), rng.randf_range(-1.6, 1.6), rng.randf_range(-2.8, 2.8)),
+				"phase": rng.randf_range(0.0, TAU)
+			})
+		var flock_data := {
+			"birds": flock,
+			"active": false,
+			"wait": float(flock_index) * 3.2 + rng.randf_range(0.5, 2.0),
+			"progress": 0.0,
+			"speed": rng.randf_range(0.018, 0.028),
+			"start": Vector3.ZERO,
+			"finish": Vector3.ZERO
+		}
+		flying_birds.append(flock_data)
 
 
+func _start_bird_flock(flock_data: Dictionary) -> void:
+	var side_index := randi_range(0, 3)
+	var side_value := 112.0
+	var height := randf_range(25.0, 39.0)
+	var start_point := Vector3.ZERO
+	var finish_point := Vector3.ZERO
+	match side_index:
+		0:
+			start_point = Vector3(-side_value, height, randf_range(-85.0, 85.0))
+			finish_point = Vector3(side_value, height + randf_range(-3.0, 3.0), randf_range(-85.0, 85.0))
+		1:
+			start_point = Vector3(side_value, height, randf_range(-85.0, 85.0))
+			finish_point = Vector3(-side_value, height + randf_range(-3.0, 3.0), randf_range(-85.0, 85.0))
+		2:
+			start_point = Vector3(randf_range(-85.0, 85.0), height, -side_value)
+			finish_point = Vector3(randf_range(-85.0, 85.0), height + randf_range(-3.0, 3.0), side_value)
+		_:
+			start_point = Vector3(randf_range(-85.0, 85.0), height, side_value)
+			finish_point = Vector3(randf_range(-85.0, 85.0), height + randf_range(-3.0, 3.0), -side_value)
+	flock_data["start"] = start_point
+	flock_data["finish"] = finish_point
+	flock_data["progress"] = 0.0
+	flock_data["speed"] = randf_range(0.018, 0.028)
+	flock_data["active"] = true
+	for bird_data in flock_data["birds"]:
+		(bird_data["root"] as Node3D).visible = true
 
 func _create_rolling_hills() -> void:
 	_create_hill_mound("NorthwestRollingRise", Vector3(-44.0, 0.0, -18.0), 13.0, 3.1, 507)
