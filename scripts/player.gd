@@ -9,6 +9,7 @@ extends CharacterBody3D
 @export var crouch_speed := 2.8
 var touch_root: Control
 var touch_buttons: Dictionary = {}
+var active_touch_fingers: Dictionary = {}
 var touch_button_positions: Dictionary = {}
 var touch_edit_mode := false
 var touch_edit_hint: Label
@@ -80,6 +81,34 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if SaveSystem.has_save():
 		SaveSystem.load_game()
+
+func _input(event: InputEvent) -> void:
+	# Read raw touch points before GUI mouse emulation so multiple fingers
+	# can hold movement and jump at the same time.
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			if touch_root == null or not touch_root.visible or touch_edit_mode:
+				return
+			for action in touch_buttons:
+				if action not in ["move_left", "move_right", "move_forward", "move_back", "jump", "sprint", "crouch"]:
+					continue
+				var button: Button = touch_buttons[action]
+				if button.visible and button.get_global_rect().has_point(event.position):
+					active_touch_fingers[event.index] = action
+					Input.action_press(action)
+					break
+		else:
+			if active_touch_fingers.has(event.index):
+				var released_action: String = active_touch_fingers[event.index]
+				active_touch_fingers.erase(event.index)
+				var still_held := false
+				for finger_action in active_touch_fingers.values():
+					if finger_action == released_action:
+						still_held = true
+						break
+				if not still_held:
+					Input.action_release(released_action)
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed:
@@ -940,6 +969,9 @@ func _on_touch_action_down(action: String) -> void:
 
 func _on_touch_action_up(action: String) -> void:
 	if action in ["move_left", "move_right", "move_forward", "move_back", "jump", "sprint", "crouch"]:
+		for finger_action in active_touch_fingers.values():
+			if finger_action == action:
+				return
 		Input.action_release(action)
 
 func _on_touch_button_gui_input(event: InputEvent, action: String) -> void:
@@ -985,6 +1017,7 @@ func _toggle_touch_edit_mode() -> void:
 		_save_player_settings()
 
 func _release_touch_actions() -> void:
+	active_touch_fingers.clear()
 	for action in ["move_left", "move_right", "move_forward", "move_back", "jump", "sprint", "crouch"]:
 		Input.action_release(action)
 
