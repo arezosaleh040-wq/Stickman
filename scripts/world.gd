@@ -626,6 +626,7 @@ func _build_skin_preview_model() -> void:
 	(hip.mesh as CapsuleMesh).radius = 0.105
 	(hip.mesh as CapsuleMesh).height = 0.28
 	skin_preview_model.add_child(hip)
+	skin_preview_parts["Hip"] = hip
 	var chest_line := _skin_mesh("PreviewAccent",CapsuleMesh.new(),Vector3(0,1.27,-0.105),accent_mat)
 	(chest_line.mesh as CapsuleMesh).radius = 0.018
 	(chest_line.mesh as CapsuleMesh).height = 0.30
