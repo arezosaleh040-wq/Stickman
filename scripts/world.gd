@@ -200,38 +200,44 @@ void fragment() {
 """
 
 func _noise_material(tint: Color, roughness_value: float, frequency: float, octaves: int, resolution: int) -> StandardMaterial3D:
+	# Mobile GPUs can stall while generating many large procedural noise and
+	# normal textures during the first scene load. Keep the same material look
+	# but use a much smaller texture budget on phones and tablets.
+	var mobile := OS.has_feature("mobile")
+	var texture_size := mini(resolution, 128) if mobile else resolution
+	var normal_size := maxi(64, int(texture_size / 2))
 	var noise := FastNoiseLite.new()
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	noise.frequency = frequency
-	noise.fractal_octaves = octaves
+	noise.fractal_octaves = mini(octaves, 3) if mobile else octaves
 	noise.fractal_gain = 0.52
 	var texture := NoiseTexture2D.new()
 	texture.noise = noise
-	texture.width = resolution
-	texture.height = resolution
+	texture.width = texture_size
+	texture.height = texture_size
 	texture.seamless = true
 	texture.generate_mipmaps = true
 	var material := StandardMaterial3D.new()
 	material.albedo_color = tint
 	material.albedo_texture = texture
-	var normal_noise := noise.duplicate() as FastNoiseLite
-	normal_noise.frequency = frequency * 1.22
-	normal_noise.fractal_octaves = maxi(2, octaves - 1)
-	var normal_texture := NoiseTexture2D.new()
-	normal_texture.noise = normal_noise
-	normal_texture.width = maxi(128, int(resolution / 2))
-	normal_texture.height = maxi(128, int(resolution / 2))
-	normal_texture.seamless = true
-	normal_texture.generate_mipmaps = true
-	normal_texture.as_normal_map = true
-	normal_texture.bump_strength = 0.62
-	material.normal_enabled = true
-	material.normal_texture = normal_texture
-	material.normal_scale = 0.24
+	if not mobile:
+		var normal_noise := noise.duplicate() as FastNoiseLite
+		normal_noise.frequency = frequency * 1.22
+		normal_noise.fractal_octaves = maxi(2, octaves - 1)
+		var normal_texture := NoiseTexture2D.new()
+		normal_texture.noise = normal_noise
+		normal_texture.width = normal_size
+		normal_texture.height = normal_size
+		normal_texture.seamless = true
+		normal_texture.generate_mipmaps = true
+		normal_texture.as_normal_map = true
+		normal_texture.bump_strength = 0.62
+		material.normal_enabled = true
+		material.normal_texture = normal_texture
+		material.normal_scale = 0.24
 	material.roughness = roughness_value
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	material.uv1_triplanar = true
-	material.uv1_triplanar_sharpness = 1.35
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if mobile else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	material.uv1_triplanar = not mobile
 	material.uv1_scale = Vector3(2.35, 2.35, 2.35)
 	return material
 
@@ -265,7 +271,7 @@ func _create_environment() -> void:
 	environment.adjustment_brightness = 1.02
 	environment.adjustment_contrast = 1.08
 	environment.adjustment_saturation = 1.10
-	environment.glow_enabled = true
+	environment.glow_enabled = not OS.has_feature("mobile")
 	environment.glow_intensity = 0.28
 	environment.glow_strength = 0.68
 	environment.fog_enabled = true
@@ -281,10 +287,10 @@ func _create_environment() -> void:
 	sun.rotation_degrees = Vector3(-38, -28, 0)
 	sun.light_energy = 1.30
 	sun.light_color = Color(1.0, 0.91, 0.78)
-	sun.shadow_enabled = true
+	sun.shadow_enabled = not OS.has_feature("mobile")
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_blend_splits = true
-	sun.directional_shadow_max_distance = 110.0
+	sun.directional_shadow_max_distance = 55.0 if OS.has_feature("mobile") else 110.0
 	sun.shadow_bias = 0.035
 	sun.shadow_normal_bias = 1.6
 	sun.light_size = 0.08
