@@ -41,9 +41,7 @@ var skin_name_input: LineEdit
 var skin_details_label: Label
 
 func _ready() -> void:
-	# Show the startup UI before doing any world generation. On mobile, a long
-	# uninterrupted _ready() can leave only the clear colour visible while
-	# autoload audio continues playing.
+	# Keep a visible loading screen while the world is prepared.
 	_create_startup_screen()
 	_set_loading_progress(2, "STARTING STICKMAN")
 	await get_tree().process_frame
@@ -53,11 +51,30 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_create_surface_materials()
 	await get_tree().process_frame
-	_create_cloud_layers()
-	await get_tree().process_frame
 	_create_ground()
 	await get_tree().process_frame
 	_create_roads()
+	await get_tree().process_frame
+
+	# Phones have a tighter memory and GPU budget. Build the playable home
+	# and nearby town first, and defer optional scenery that can stall startup.
+	if OS.has_feature("mobile"):
+		_set_loading_progress(35, "BUILDING THE CITY")
+		await get_tree().process_frame
+		_create_town()
+		await get_tree().process_frame
+		_set_loading_progress(72, "PREPARING YOUR HOME")
+		_create_sample_interior()
+		await get_tree().process_frame
+		_create_player()
+		_create_world_hud()
+		await get_tree().process_frame
+		_set_loading_progress(100, "WORLD READY")
+		await get_tree().create_timer(0.25).timeout
+		_show_main_menu()
+		return
+
+	_create_cloud_layers()
 	await get_tree().process_frame
 	_create_pedestrian_overpasses()
 	await get_tree().process_frame
@@ -70,11 +87,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_create_flying_birds()
 	await get_tree().process_frame
-	_create_town()
-	_set_loading_progress(40, "BUILDING THE CITY")
-	await get_tree().process_frame
 	_create_park()
-	_set_loading_progress(52, "PLANTING THE CITY PARK")
+	_set_loading_progress(40, "BUILDING THE CITY")
 	await get_tree().process_frame
 	_create_parking_lot()
 	await get_tree().process_frame
@@ -1811,6 +1825,22 @@ func _create_player() -> void:
 	# restore the saved position through SaveSystem in the player script.
 	player.position = PLAYER_HOME_CENTER + Vector3(0.0, 0.14, 0.0)
 	add_child(player)
+
+	# Re-assert the gameplay camera after the player enters the active scene.
+	# Some Android startup paths can leave the viewport without an active
+	# camera even though the Camera3D node is marked current in the scene file.
+	var gameplay_camera := player.get_node_or_null("CameraPivot/Camera3D") as Camera3D
+	if gameplay_camera:
+		gameplay_camera.current = true
+		gameplay_camera.make_current()
+	else:
+		push_error("STICKMAN STARTUP: Player camera node is missing.")
+		var fallback_camera := Camera3D.new()
+		fallback_camera.name = "StartupFallbackCamera"
+		fallback_camera.position = player.position + Vector3(0.0, 2.8, 5.0)
+		fallback_camera.look_at(player.position + Vector3(0.0, 1.0, 0.0), Vector3.UP)
+		add_child(fallback_camera)
+		fallback_camera.make_current()
 
 func _create_world_hud() -> void:
 	var layer := CanvasLayer.new()
