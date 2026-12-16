@@ -19,11 +19,10 @@ SaveSystem="*res://scripts/save_system.gd"
 AudioManager="*res://scripts/audio_manager.gd"
 
 [display]
-window/handheld/orientation=4
+window/handheld/orientation=0
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
