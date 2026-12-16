@@ -1826,6 +1826,22 @@ func _create_player() -> void:
 	player.position = PLAYER_HOME_CENTER + Vector3(0.0, 0.14, 0.0)
 	add_child(player)
 
+	# Re-assert the gameplay camera after the player enters the active scene.
+	# Some Android startup paths can leave the viewport without an active
+	# camera even though the Camera3D node is marked current in the scene file.
+	var gameplay_camera := player.get_node_or_null("CameraPivot/Camera3D") as Camera3D
+	if gameplay_camera:
+		gameplay_camera.current = true
+		gameplay_camera.make_current()
+	else:
+		push_error("STICKMAN STARTUP: Player camera node is missing.")
+		var fallback_camera := Camera3D.new()
+		fallback_camera.name = "StartupFallbackCamera"
+		fallback_camera.position = player.position + Vector3(0.0, 2.8, 5.0)
+		fallback_camera.look_at(player.position + Vector3(0.0, 1.0, 0.0), Vector3.UP)
+		add_child(fallback_camera)
+		fallback_camera.make_current()
+
 func _create_world_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
