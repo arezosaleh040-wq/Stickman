@@ -3,7 +3,7 @@ name: Android APK Build
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, "fix/mobile-black-screen-startup"]
     paths:
       - "**.gd"
       - "**.tscn"
