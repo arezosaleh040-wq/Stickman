@@ -41,9 +41,7 @@ var skin_name_input: LineEdit
 var skin_details_label: Label
 
 func _ready() -> void:
-	# Show the startup UI before doing any world generation. On mobile, a long
-	# uninterrupted _ready() can leave only the clear colour visible while
-	# autoload audio continues playing.
+	# Keep a visible loading screen while the world is prepared.
 	_create_startup_screen()
 	_set_loading_progress(2, "STARTING STICKMAN")
 	await get_tree().process_frame
@@ -53,11 +51,30 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_create_surface_materials()
 	await get_tree().process_frame
-	_create_cloud_layers()
-	await get_tree().process_frame
 	_create_ground()
 	await get_tree().process_frame
 	_create_roads()
+	await get_tree().process_frame
+
+	# Phones have a tighter memory and GPU budget. Build the playable home
+	# and nearby town first, and defer optional scenery that can stall startup.
+	if OS.has_feature("mobile"):
+		_set_loading_progress(35, "BUILDING THE CITY")
+		await get_tree().process_frame
+		_create_town()
+		await get_tree().process_frame
+		_set_loading_progress(72, "PREPARING YOUR HOME")
+		_create_sample_interior()
+		await get_tree().process_frame
+		_create_player()
+		_create_world_hud()
+		await get_tree().process_frame
+		_set_loading_progress(100, "WORLD READY")
+		await get_tree().create_timer(0.25).timeout
+		_show_main_menu()
+		return
+
+	_create_cloud_layers()
 	await get_tree().process_frame
 	_create_pedestrian_overpasses()
 	await get_tree().process_frame
@@ -70,11 +87,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_create_flying_birds()
 	await get_tree().process_frame
-	_create_town()
-	_set_loading_progress(40, "BUILDING THE CITY")
-	await get_tree().process_frame
 	_create_park()
-	_set_loading_progress(52, "PLANTING THE CITY PARK")
+	_set_loading_progress(40, "BUILDING THE CITY")
 	await get_tree().process_frame
 	_create_parking_lot()
 	await get_tree().process_frame
